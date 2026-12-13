@@ -7,7 +7,7 @@
 <meta name="description" content="Poopki: a daily race through Wikipedia articles. Everyone starts on the same page and has to click their way to Feces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script>
 /* ============================================================
    EDIT THIS PART: pick the start article for each day (UTC date).
@@ -26,67 +26,291 @@ const LAUNCH = "2026-12-13";             // puzzle #1
 const CONTACT = "your-email@example.com"; // Wikimedia asks apps to give a contact
 </script>
 <style>
-:root{color-scheme:dark;--cream:#fff3e8;--brown:#3b1409;--gold1:#ffe6a6;--gold2:#ffc24d;--glass:rgba(255,255,255,.13);--edge:rgba(255,255,255,.5)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;color:var(--cream);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
-  background:radial-gradient(80% 60% at 70% 0%,#f0a988 0%,transparent 70%),radial-gradient(90% 70% at 10% 100%,#c98a9a 0%,transparent 70%),
-  linear-gradient(170deg,#d98f7d,#b86f72 45%,#a86a7a 75%,#c99aa6)}
-button{font:inherit;cursor:pointer;border:0;color:inherit}
-button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.hidden{display:none!important}
-.streaks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
-  border:1.5px solid var(--edge);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 12px rgba(255,255,255,.08),0 30px 70px rgba(80,20,30,.35)}
+/* =========================================================
+   POOPKI — styles from the Road to Feces design kit
+   ========================================================= */
+:root {
+  --ink: #35180f;
+  --cream: #fff8f1;
+  --cream-soft: #f9e9df;
+  --caramel: #a95732;
+  --caramel-deep: #6d321f;
+  --peach: #f4b39b;
+  --gold: #ffbf3f;
+  --gold-light: #ffe4a0;
+  --glass: rgba(255, 245, 239, .22);
+  --glass-strong: rgba(255, 244, 237, .42);
+  --glass-line: rgba(255, 255, 255, .72);
+  --shadow: 0 28px 80px rgba(79, 31, 24, .24);
+}
 
-/* ---------- start ---------- */
-#start{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 14px}
-.card{width:min(100%,640px);border-radius:clamp(36px,9vw,64px);padding:clamp(28px,6vw,44px) clamp(16px,5vw,40px) clamp(22px,5vw,34px);text-align:center;position:relative}
-.card h1{font:700 clamp(46px,13vw,76px)/1 Fredoka,sans-serif;margin:0;color:var(--cream);text-shadow:0 2px 0 #fff6,0 8px 24px rgba(90,20,20,.35)}
-.lead{margin:12px auto 0;max-width:40ch;font-size:clamp(15px,3.6vw,18px);color:#fff0e6}
-.lead b{font-weight:800}
-.date{margin:12px 0 0;font-size:clamp(15px,3.6vw,18px);color:#fff}
-.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(6px,2vw,14px);margin-top:20px;position:relative;z-index:2}
-.pill{min-height:clamp(84px,22vw,124px);border-radius:clamp(26px,7vw,44px);display:flex;align-items:center;justify-content:center;gap:8px;padding:10px clamp(10px,3vw,20px);
-  font:700 clamp(21px,5.6vw,38px)/1.05 Fredoka,sans-serif;color:var(--brown);text-wrap:balance}
-.pill.a{background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,236,230,.62));border:2px solid rgba(255,255,255,.85);
-  box-shadow:inset 0 3px 0 #fff,inset 0 -6px 16px rgba(220,150,140,.35),0 0 28px rgba(255,220,200,.6),0 14px 30px rgba(90,20,30,.25)}
-.pill.b{position:relative;background:linear-gradient(180deg,var(--gold1),#ffd277 55%,var(--gold2));border:2px solid #fff3c9;
-  box-shadow:inset 0 3px 0 #fffbe8,inset 0 -6px 16px rgba(230,140,30,.35),0 0 36px rgba(255,200,90,.85),0 14px 30px rgba(120,50,10,.3)}
-.pill svg.mini{width:1.05em;height:1.05em;flex:none}
-.arrow{width:clamp(30px,8vw,64px);height:auto}
-.burst{position:absolute;right:-6px;top:-34px;width:clamp(48px,11vw,80px)}
-.hero{position:relative;margin:-26px auto 0;width:min(78%,330px);z-index:1}
-.hero svg{display:block;width:100%;height:auto;overflow:visible}
-#playDaily{display:block;width:100%;min-height:clamp(58px,14vw,74px);border-radius:999px;margin-top:6px;
-  font:800 clamp(19px,4.8vw,26px)/1 Nunito,sans-serif;color:var(--brown);
-  background:linear-gradient(180deg,#ffd75e,#ffb81f 60%,#f6a10f);border:2px solid #ffe9a0;
-  box-shadow:inset 0 3px 0 #fff3c0,inset 0 -5px 10px rgba(200,100,0,.3),0 0 30px rgba(255,190,60,.7),0 12px 26px rgba(110,40,0,.3);transition:transform .15s}
-#playDaily:hover{transform:translateY(-2px)}
-#playDaily:active{transform:translateY(1px)}
-.bar{margin-top:16px;border-radius:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 6px}
-.bar div{padding:2px 6px;font-size:clamp(14px,3.4vw,17px);color:#fff0e6}
-.bar div+div{border-left:1.5px solid rgba(255,255,255,.35)}
-.bar b{display:block;font:700 clamp(26px,6vw,34px)/1.1 Fredoka,sans-serif;color:#fff}
-.tips{margin-top:12px;border-radius:999px;padding:14px 22px;display:flex;align-items:center;gap:14px;text-align:left;font-size:clamp(14px,3.6vw,18px);color:#fff}
-.tips svg{width:22px;flex:none}
-.credit{position:relative;z-index:1;font-size:13px;color:#fbe4dc;text-align:center;max-width:600px;margin:18px auto 0;padding:0 8px}
+* { box-sizing: border-box; min-width: 0; }
+button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.hidden { display: none !important; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--cream);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(255, 211, 186, .95), transparent 34%),
+    radial-gradient(ellipse at 88% 20%, rgba(126, 62, 53, .78), transparent 38%),
+    radial-gradient(ellipse at 52% 92%, rgba(255, 174, 133, .78), transparent 42%),
+    linear-gradient(135deg, #6e485e 0%, #b56b56 42%, #6c3b39 100%);
+  overflow-x: clip;
+}
+
+body::before, body::after {
+  content: "";
+  position: fixed;
+  width: 65vw;
+  height: 65vw;
+  border: 2px solid rgba(255,255,255,.28);
+  border-radius: 50%;
+  filter: blur(1px);
+  pointer-events: none;
+  box-shadow: 0 0 22px rgba(255,226,205,.28), inset 0 0 22px rgba(255,255,255,.12);
+}
+body::before { top: -38vw; left: -20vw; }
+body::after { right: -42vw; bottom: -42vw; }
+
+/* PAGE WRAPPER */
+.page-shell {
+  width: min(1120px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 26px 0 54px;
+  position: relative;
+  z-index: 1;
+}
+
+/* MAIN GLASS PANEL */
+.game-panel {
+  position: relative;
+  padding: clamp(26px, 5vw, 58px);
+  border: 1px solid var(--glass-line);
+  border-radius: 38px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.10) 48%, rgba(255,218,202,.22)),
+    var(--glass);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.18);
+  backdrop-filter: blur(28px) saturate(145%);
+  -webkit-backdrop-filter: blur(28px) saturate(145%);
+  overflow: hidden;
+}
+.game-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255,255,255,.26), transparent 28%, transparent 68%, rgba(255,222,205,.14));
+  pointer-events: none;
+}
+.panel-content { position: relative; z-index: 1; }
+
+/* HERO TITLE + INSTRUCTIONS */
+.hero { text-align: center; }
+h1 {
+  margin: 0;
+  color: var(--cream);
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: .98;
+  letter-spacing: -.055em;
+  font-weight: 900;
+  text-shadow: 0 3px 18px rgba(71, 29, 22, .16);
+}
+.instructions {
+  max-width: 760px;
+  margin: 18px auto 0;
+  color: rgba(255,248,241,.94);
+  font-size: clamp(15px, 2vw, 21px);
+  line-height: 1.55;
+}
+.instructions strong { color: #fff; }
+.instructions, .daily-label { text-shadow: 0 1px 10px rgba(110,45,35,.45); }
+
+/* DAILY PUZZLE LABEL */
+.daily-label {
+  margin: 30px 0 17px;
+  text-align: center;
+  color: rgba(255,248,241,.9);
+  font-size: 16px;
+  letter-spacing: .015em;
+}
+
+/* START → DESTINATION PUZZLE CARD */
+.route-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+.route-box {
+  min-height: 148px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 30px;
+  border: 1px solid rgba(255,255,255,.88);
+  box-shadow: 0 14px 34px rgba(74,31,20,.14), inset 0 2px 0 rgba(255,255,255,.95), inset 0 -8px 20px rgba(255,255,255,.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.route-box.start {
+  color: #4a2118;
+  background: linear-gradient(145deg, rgba(255,246,242,.92), rgba(255,214,202,.72));
+}
+.route-box.destination {
+  color: #4b210d;
+  background: linear-gradient(145deg, #ffeab0, #ffbd4d 72%, #f5a72c);
+  box-shadow: 0 14px 36px rgba(255,174,42,.22), inset 0 2px 0 #fff8d9, inset 0 -8px 20px rgba(255,255,255,.2);
+}
+.route-kicker {
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  opacity: .66;
+}
+.route-name {
+  font-size: clamp(21px, 3.2vw, 35px);
+  line-height: 1.08;
+  font-weight: 900;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.route-arrow {
+  text-align: center;
+  color: #fff4e9;
+  font-size: 48px;
+  font-weight: 300;
+  filter: drop-shadow(0 3px 8px rgba(70,30,20,.16));
+}
+.destination-mark { font-size: 27px; margin-left: 5px; }
+
+/* MASCOT STAGE — SINGLE CHARACTER ONLY */
+.mascot-stage {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 2px auto 8px;
+}
+.mascot-stage::before {
+  content: "";
+  position: absolute;
+  width: min(560px, 80%);
+  height: 52px;
+  bottom: 20px;
+  border-radius: 50%;
+  background: rgba(255,225,209,.30);
+  filter: blur(24px);
+}
+.mascot {
+  width: min(270px, 48vw);
+  max-height: 330px;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 18px 22px rgba(64,27,18,.20));
+}
+
+/* PRIMARY + SECONDARY ACTIONS */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  max-width: 850px;
+  margin: 12px auto 22px;
+}
+.button {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.84);
+  border-radius: 999px;
+  min-height: 72px;
+  padding: 17px 24px;
+  font: inherit;
+  font-size: clamp(15px, 2vw, 20px);
+  font-weight: 850;
+  cursor: pointer;
+  transition: transform .18s ease, filter .18s ease, box-shadow .18s ease;
+}
+.button:hover { transform: translateY(-3px); filter: brightness(1.05); }
+.button:active { transform: translateY(0) scale(.99); }
+.button-primary {
+  color: #4a230e;
+  background: linear-gradient(180deg, #ffe28c 0%, #ffc13d 48%, #f5a51f 100%);
+  box-shadow: 0 10px 28px rgba(255,173,38,.3), inset 0 3px 0 rgba(255,255,255,.88), inset 0 -4px 10px rgba(185,102,12,.12);
+}
+.button-secondary {
+  color: #fff8f3;
+  background: linear-gradient(145deg, rgba(255,255,255,.34), rgba(255,224,214,.14));
+  box-shadow: 0 10px 28px rgba(68,29,25,.12), inset 0 2px 0 rgba(255,255,255,.65);
+  backdrop-filter: blur(16px);
+}
+
+/* PLAYER STATS */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 850px;
+  margin: 0 auto 20px;
+  padding: 17px 10px;
+  border-radius: 25px;
+  border: 1px solid rgba(255,255,255,.48);
+  background: rgba(255,255,255,.15);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42);
+  backdrop-filter: blur(16px);
+}
+.stat { text-align: center; padding: 0 10px; }
+.stat + .stat { border-left: 1px solid rgba(255,255,255,.36); }
+.stat-value { display: block; font-size: 34px; font-weight: 900; line-height: 1; }
+.stat-label { display: block; margin-top: 7px; color: rgba(255,248,241,.9); font-size: 14px; }
+
+/* RESPONSIVE LAYOUT */
+@media (max-width: 680px) {
+  .page-shell { width: min(100% - 20px, 560px); padding-top: 16px; }
+  .game-panel { padding: 28px 17px 24px; border-radius: 28px; }
+  .route-card { grid-template-columns: 1fr; gap: 8px; }
+  .route-box { min-height: 100px; padding: 18px 14px; }
+  .route-arrow { transform: rotate(90deg); font-size: 38px; line-height: 1; }
+  .mascot-stage { min-height: 245px; }
+  .mascot { width: min(220px, 58vw); max-height: 260px; }
+  .actions { grid-template-columns: 1fr; gap: 11px; }
+  .button { min-height: 60px; }
+  .stats { padding: 14px 3px; }
+  .stat-value { font-size: 27px; }
+  .stat-label { font-size: 11px; }
+}
+
+.credit{font-size:13px;color:rgba(255,248,241,.85);text-align:center;margin:18px auto 0;max-width:600px}
 .credit a{color:inherit}
-
+:root{--brown:#4a230e}
 /* ---------- game ---------- */
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 48%,rgba(255,218,202,.22)),var(--glass);
+  backdrop-filter:blur(28px) saturate(145%);-webkit-backdrop-filter:blur(28px) saturate(145%);
+  border:1px solid var(--glass-line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.7)}
 #game{position:relative;z-index:1}
 header{position:sticky;top:0;z-index:5;padding:10px 12px}
 .hbar{max-width:1040px;margin:auto;border-radius:28px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.logo-s{font:700 26px/1 Fredoka,sans-serif;margin-right:auto;color:var(--cream)}
+.logo-s{font:900 26px/1 Inter,sans-serif;margin-right:auto;color:var(--cream)}
 .chip{border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);white-space:nowrap;font-weight:700}
-.chip b{font:700 18px Fredoka,sans-serif;color:#ffe08a}
+.chip b{font:700 18px Inter,sans-serif;color:#ffe08a}
 .gbtn{min-height:44px;padding:0 18px;border-radius:999px;font-weight:800;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55)}
 .gbtn.y{background:linear-gradient(#ffd75e,#ffb81f);color:var(--brown);border-color:#ffe9a0}
 #trail{max-width:1040px;margin:8px auto 0;padding:0 8px;font-size:14px;color:#fff0e6;display:flex;flex-wrap:wrap;gap:2px 8px}
 #trail span:not(:last-child)::after{content:"→";margin-left:8px;opacity:.7}
 #trail .goal{color:#ffe08a;font-weight:800}
-main{max-width:1000px;margin:8px auto 24px;background:rgba(255,252,249,.96);color:#24130d;border-radius:32px;box-shadow:0 30px 70px rgba(80,20,30,.35);
+#game main{max-width:1000px;margin:8px auto 24px;background:rgba(255,252,249,.96);color:#24130d;border-radius:32px;box-shadow:0 30px 70px rgba(80,20,30,.35);
   padding:24px clamp(16px,4vw,48px) 48px;font-weight:500;--panel:#f7efe9;--line:#eadbd2;--soft:#7a6259;--link:#2a5db0}
-main h1{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+#game main h1{font:900 clamp(30px,5vw,44px)/1.1 Inter,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
 #hints{background:linear-gradient(#fff1c4,#ffe08a);border-radius:20px;padding:14px 18px;margin-bottom:16px}
 #hints p{margin:0 0 6px;font-weight:800}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:rgba(120,50,60,.25);z-index:4}
@@ -124,11 +348,11 @@ main h1{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;margin:8px 0 16px;b
 /* result */
 #modal{position:fixed;inset:0;background:rgba(90,30,40,.45);display:grid;place-items:center;z-index:10;padding:16px}
 .box{max-width:500px;width:100%;border-radius:44px;padding:26px 22px 24px;text-align:center;background:rgba(255,255,255,.2)}
-.box .face{width:150px;margin:-80px auto 0}
-.box h2{font:700 clamp(28px,7vw,38px)/1.1 Fredoka,sans-serif;margin:6px 0}
+.box .face{width:120px;margin:-86px auto 0;display:block;filter:drop-shadow(0 14px 18px rgba(64,27,18,.25))}
+.box h2{font:700 clamp(28px,7vw,38px)/1.1 Inter,sans-serif;margin:6px 0}
 .box .big{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;border-radius:26px;padding:10px 4px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.4)}
 .box .big div+div{border-left:1.5px solid rgba(255,255,255,.35)}
-.box .big b{display:block;font:700 34px/1.1 Fredoka,sans-serif;color:#ffe08a}
+.box .big b{display:block;font:700 34px/1.1 Inter,sans-serif;color:#ffe08a}
 .box ol{text-align:left;font-size:15px;max-height:28vh;overflow:auto;background:rgba(255,255,255,.14);border-radius:20px;padding:10px 10px 10px 36px;margin:0 0 18px}
 .box .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -136,118 +360,50 @@ main h1{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;margin:8px 0 16px;b
 </head>
 <body>
 
-<svg class="streaks" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-  <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter></defs>
-  <g fill="none" stroke-linecap="round">
-    <path d="M-50 330 C200 140 420 60 760 -40" stroke="#ffd9b8" stroke-width="10" opacity=".35" filter="url(#glow)"/>
-    <path d="M-50 330 C200 140 420 60 760 -40" stroke="#fff1e2" stroke-width="2.2" opacity=".85"/>
-    <path d="M1050 140 C820 330 900 560 1050 700" stroke="#ffcfa6" stroke-width="12" opacity=".3" filter="url(#glow)"/>
-    <path d="M1050 140 C820 330 900 560 1050 700" stroke="#ffe7d0" stroke-width="2" opacity=".75"/>
-    <path d="M-40 760 C260 700 520 820 1040 640" stroke="#ffd2b0" stroke-width="9" opacity=".25" filter="url(#glow)"/>
-    <path d="M-40 760 C260 700 520 820 1040 640" stroke="#fff0e0" stroke-width="1.6" opacity=".6"/>
-    <path d="M620 1040 C700 880 880 820 1040 860" stroke="#ffe0c2" stroke-width="1.4" opacity=".5"/>
-  </g>
-</svg>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <radialGradient id="gBody" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#e9a067"/><stop offset=".45" stop-color="#c06733"/><stop offset="1" stop-color="#7d3414"/></radialGradient>
-    <linearGradient id="gLimb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a46c"/><stop offset="1" stop-color="#b85d2c"/></linearGradient>
-    <radialGradient id="gGlass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></radialGradient>
-    <radialGradient id="gFloor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9d4" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9d4" stop-opacity="0"/></radialGradient>
-    <symbol id="poop" viewBox="0 0 100 100">
-      <path d="M50 8c-4 6 2 10-4 15-9 2-14 8-12 15-10 2-16 10-13 18-10 3-14 12-10 20 3 7 12 12 40 12s38-5 41-12c4-8 0-17-10-20 3-8-3-16-13-18 2-8-4-14-12-15 1-6-2-12-7-15z" fill="url(#gBody)"/>
-      <path d="M30 56c12 5 30 5 41 0M24 76c16 6 38 6 54 0M36 38c9 3 21 3 28 0" stroke="#6e2b10" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <ellipse cx="36" cy="44" rx="7" ry="3" fill="#fff" opacity=".35"/>
-    </symbol>
-  </defs>
-</svg>
-
 <section id="start">
-  <div class="card glass">
-    <h1>Poopki</h1>
-    <p class="lead">Start on a Wikipedia article. Click only links inside the article. Reach <b>Feces</b> in as few clicks as you can.</p>
-    <p class="date" id="dayLabel">Daily puzzle</p>
+<div class="page-shell">
+  <main class="game-panel">
+    <div class="panel-content">
 
-    <div class="route">
-      <div class="pill a" id="startTitle">Loading…</div>
-      <svg class="arrow" viewBox="0 0 64 40" aria-label="to"><path d="M4 20h50M38 6l16 14-16 14" stroke="#fff4ea" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="pill b">Feces <svg class="mini" aria-hidden="true"><use href="#poop"/></svg>
-        <svg class="burst" viewBox="0 0 80 60" aria-hidden="true"><path d="M14 40l2-26M34 42l14-22M48 54l22-10" stroke="#fff4ea" stroke-width="5" stroke-linecap="round"/></svg>
-      </div>
+      <section class="hero">
+        <h1>Poopki</h1>
+        <p class="instructions">
+          Start on a Wikipedia article. Click only links inside the article.<br>
+          Reach <strong>Feces</strong> in as few clicks as you can.
+        </p>
+      </section>
+
+      <p class="daily-label" id="dayLabel">Daily puzzle</p>
+
+      <section class="route-card" aria-label="Today's route">
+        <div class="route-box start">
+          <span class="route-kicker">Start here</span>
+          <span class="route-name" id="startTitle">Loading…</span>
+        </div>
+        <div class="route-arrow" aria-hidden="true">→</div>
+        <div class="route-box destination">
+          <span class="route-kicker">Your destination</span>
+          <span class="route-name">Feces <span class="destination-mark">💩</span></span>
+        </div>
+      </section>
+
+      <section class="mascot-stage" aria-label="Game mascot">
+        <img class="mascot" src="mascot.webp" alt="Poop mascot with a magnifying glass, pointing up">
+      </section>
+
+      <section class="actions">
+        <button class="button button-primary" id="playDaily" type="button">Play today's puzzle</button>
+      </section>
+
+      <section class="stats" aria-label="Your statistics">
+        <div class="stat"><span class="stat-value" id="stPlayed">0</span><span class="stat-label">days solved</span></div>
+        <div class="stat"><span class="stat-value" id="stStreak">0</span><span class="stat-label">day streak</span></div>
+        <div class="stat"><span class="stat-value" id="stBest">—</span><span class="stat-label">fewest clicks</span></div>
+      </section>
     </div>
-
-    <div class="hero" aria-hidden="true">
-      <svg viewBox="0 0 320 330"><g id="heroArt">
-        <ellipse cx="160" cy="308" rx="150" ry="22" fill="url(#gFloor)"/>
-        <ellipse cx="160" cy="306" rx="70" ry="9" fill="#5a1d10" opacity=".3"/>
-        <!-- legs -->
-        <path d="M138 232 C134 262 130 280 128 296" stroke="#b55a2a" stroke-width="22" stroke-linecap="round" fill="none"/>
-        <path d="M184 232 C188 262 192 280 194 296" stroke="#b55a2a" stroke-width="22" stroke-linecap="round" fill="none"/>
-        <path d="M134 240 C131 262 128 280 126 292" stroke="#efa36c" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>
-        <path d="M180 240 C183 262 186 280 188 292" stroke="#efa36c" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>
-        <ellipse cx="116" cy="300" rx="26" ry="11" fill="url(#gLimb)"/>
-        <ellipse cx="206" cy="300" rx="26" ry="11" fill="url(#gLimb)"/>
-        <ellipse cx="108" cy="295" rx="10" ry="3.5" fill="#fff" opacity=".35"/>
-        <ellipse cx="198" cy="295" rx="10" ry="3.5" fill="#fff" opacity=".35"/>
-        <!-- left arm + open hand -->
-        <path d="M98 200 C80 212 66 222 52 226" stroke="url(#gLimb)" stroke-width="13" stroke-linecap="round" fill="none"/>
-        <g fill="url(#gLimb)">
-          <circle cx="46" cy="228" r="12"/>
-          <rect x="22" y="214" width="22" height="8" rx="4" transform="rotate(-20 33 218)"/>
-          <rect x="18" y="226" width="24" height="8" rx="4" transform="rotate(-4 30 230)"/>
-          <rect x="22" y="238" width="22" height="8" rx="4" transform="rotate(14 33 242)"/>
-          <rect x="40" y="208" width="8" height="18" rx="4" transform="rotate(-30 44 217)"/>
-        </g>
-        <!-- right arm pointing up -->
-        <path d="M218 178 C238 166 250 150 256 130" stroke="url(#gLimb)" stroke-width="13" stroke-linecap="round" fill="none"/>
-        <g fill="url(#gLimb)">
-          <circle cx="258" cy="122" r="13"/>
-          <rect x="257" y="70" width="11" height="46" rx="5.5" transform="rotate(14 262 116)"/>
-          <circle cx="270" cy="124" r="6"/><circle cx="268" cy="134" r="6"/><circle cx="246" cy="118" r="6"/>
-        </g>
-        <path d="M262 78 l3 12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
-        <path d="M284 92l16-8M286 110l18 2M280 76l10-14" stroke="#fff4ea" stroke-width="4.5" stroke-linecap="round"/>
-        <!-- body -->
-        <g>
-          <ellipse cx="160" cy="212" rx="82" ry="38" fill="url(#gBody)"/>
-          <ellipse cx="158" cy="168" rx="64" ry="32" fill="url(#gBody)"/>
-          <ellipse cx="156" cy="130" rx="46" ry="25" fill="url(#gBody)"/>
-          <path d="M156 110 C136 108 132 86 150 80 C166 76 172 58 164 44 C188 54 190 86 174 100 C168 106 164 110 156 110Z" fill="url(#gBody)"/>
-          <path d="M98 196 C130 210 190 210 226 194" stroke="#6b2a0f" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <path d="M116 150 C140 162 178 162 202 150" stroke="#6b2a0f" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <path d="M126 116 C142 124 170 124 186 116" stroke="#6b2a0f" stroke-opacity=".35" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-          <ellipse cx="118" cy="198" rx="20" ry="8" fill="#fff" opacity=".28" transform="rotate(-12 118 198)"/>
-          <ellipse cx="126" cy="156" rx="16" ry="7" fill="#fff" opacity=".3" transform="rotate(-14 126 156)"/>
-          <ellipse cx="136" cy="120" rx="12" ry="5" fill="#fff" opacity=".32" transform="rotate(-14 136 120)"/>
-          <ellipse cx="152" cy="74" rx="6" ry="3" fill="#fff" opacity=".4" transform="rotate(-30 152 74)"/>
-        </g>
-        <!-- face -->
-        <ellipse cx="136" cy="170" rx="6" ry="7.5" fill="#1a0a05"/>
-        <circle cx="138" cy="167" r="2" fill="#fff"/>
-        <circle cx="180" cy="168" r="25" fill="#c06733" opacity=".35"/>
-        <ellipse cx="180" cy="170" rx="10" ry="12" fill="#1a0a05"/>
-        <circle cx="184" cy="165" r="3.4" fill="#fff"/>
-        <circle cx="180" cy="168" r="25" fill="url(#gGlass)" stroke="#f6e6dc" stroke-width="5"/>
-        <path d="M164 156 a20 20 0 0 1 14 -10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85"/>
-        <path d="M148 190 q10 7 20 0" stroke="#3a1206" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-      </g></svg>
-    </div>
-
-    <button id="playDaily">Play today's puzzle</button>
-
-    <div class="bar glass">
-      <div><b id="stPlayed">0</b>days solved</div>
-      <div><b id="stStreak">0</b>day streak</div>
-      <div><b id="stBest">–</b>fewest clicks</div>
-    </div>
-
-    <div class="tips glass">
-      <svg viewBox="0 0 22 24" aria-hidden="true"><path d="M3 2l17 10L3 22z" fill="#fff"/></svg>
-      <span>Back costs 1 click. Stuck? Tap Hint.</span>
-    </div>
-  </div>
+  </main>
   <p class="credit">Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Poopki isn't affiliated with or endorsed by the Wikimedia Foundation.</p>
+</div>
 </section>
 
 <section id="game" class="hidden">
@@ -326,7 +482,7 @@ function stats() {
   const best = Math.min(...solved.map(k => store.days[k].clicks));
   $("stPlayed").textContent = solved.length;
   $("stStreak").textContent = streak;
-  $("stBest").textContent = isFinite(best) ? best : "–";
+  $("stBest").textContent = isFinite(best) ? best : "—";
   const t = store.days[today];
   $("playDaily").textContent = t?.won ? `Solved in ${t.clicks} · play again` : "Play today's puzzle";
 }
@@ -404,7 +560,7 @@ function finish(won) {
   const end = game.path[game.path.length - 1];
   const text = `Poopki #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} clicks in ${fmt(secs)}` : "Gave up"}${game.hints ? ` (${game.hints} hint${game.hints > 1 ? "s" : ""})` : ""}\n${location.origin}${location.pathname}`;
   $("box").innerHTML = `
-    <svg class="face" viewBox="0 30 320 300" aria-hidden="true"><use href="#heroArt"/></svg>
+    <img class="face" src="mascot.webp" alt="">
     <h2>${won ? `You made it to ${esc(end)}!` : "Flushed out"}</h2>
     <p>Poopki #${dayNum} · from <b>${esc(game.start)}</b></p>
     ${won ? `<div class="big"><div><b>${game.clicks}</b>clicks</div><div><b>${fmt(secs)}</b>time</div><div><b>${game.hints}</b>hints</div></div>` : ""}
