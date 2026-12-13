@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road to Feces</title>
+<meta name="description" content="A daily race through Wikipedia articles. Everyone starts on the same page and has to click their way to Feces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   EDIT THIS PART: pick the start article for each day (UTC date).
+   Days you leave out use Wikipedia's "Today's featured article".
+   ============================================================ */
+</style>
+<script>
+const SCHEDULE = {
+  "2026-12-13": "Benjamin Netanyahu",
+  "2026-12-14": "Eiffel Tower",
+  "2026-12-15": "Saturn",
+  "2026-12-16": "Mozart",
+  "2026-12-17": "Volcano",
+};
+const TARGET = "Feces";
+const ALSO_WIN = ["Human feces"];       // reaching any of these also wins
+const LAUNCH = "2026-12-13";            // puzzle #1
+const CONTACT = "your-email@example.com"; // Wikimedia asks apps to give a contact
+</script>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#16110d);--ink:light-dark(#1d1712,#f1ebe4);--soft:light-dark(#6b5f55,#b5a99d);
+  --brown:#5b3a21;--brown2:light-dark(#7a5232,#3a2615);--gold:#f4b32a;--line:light-dark(#e6dfd8,#33281f);
+  --panel:light-dark(#f6f2ee,#211912);--link:light-dark(#2a5db0,#8fb4ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.brand{font-family:Fredoka,Inter,sans-serif}
+button,input{font:inherit}
+button{min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.primary{background:var(--gold);color:#2b1a0c}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.hidden{display:none!important}
+
+/* start screen */
+#start{min-height:100vh;background:var(--brown);color:#fbf3ea;display:grid;place-items:center;padding:32px 16px}
+.card{max-width:640px;width:100%;text-align:center}
+.card svg{width:min(220px,50vw);height:auto}
+.card h1{font-size:clamp(40px,8vw,64px);line-height:1.05;margin:8px 0}
+.card p{color:#e6d4c2;max-width:52ch;margin:8px auto}
+.today{background:#00000033;border-radius:18px;padding:20px;margin:24px 0}
+.today small{display:block;color:#d9c2aa}
+.today b{display:block;font:700 clamp(26px,5vw,36px)/1.1 Fredoka,sans-serif;margin:6px 0 2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stats{display:flex;gap:24px;justify-content:center;margin-top:20px;color:#d9c2aa;font-size:14px}
+.stats b{display:block;font:700 26px Fredoka,sans-serif;color:#fff}
+details{margin-top:28px;text-align:left;background:#00000026;border-radius:14px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600}
+details input{width:100%;min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:0;margin:10px 0}
+#shareLink{word-break:break-all;font-size:14px;color:#ffe3a1}
+
+/* game */
+header{position:sticky;top:0;z-index:5;background:var(--brown);color:#fbf3ea;padding:10px 16px;box-shadow:0 2px 10px #0003}
+.bar{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:20px;margin-right:auto}
+.brand span{color:var(--gold)}
+.pill{background:#00000033;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold);font-size:16px}
+header button{min-height:40px;padding:0 14px;background:#ffffff1f;color:#fff}
+#trail{max-width:1240px;margin:8px auto 0;font-size:13px;color:#e6d4c2;display:flex;flex-wrap:wrap;gap:4px 6px}
+#trail span:not(:last-child)::after{content:"→";margin-left:6px;opacity:.6}
+#trail .goal{color:var(--gold);font-weight:600}
+main{max-width:1000px;margin:auto;padding:20px 16px 80px;position:relative}
+main h1{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:4}
+.spin{width:48px;height:48px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--gold);animation:s 0.8s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 18px;border-radius:12px;z-index:9;font-weight:600}
+#hints{background:var(--panel);border-radius:14px;padding:14px 18px;margin-bottom:16px}
+#hints p{margin:0 0 6px;font-weight:600}
+
+/* wikipedia article styling */
+#article{overflow-wrap:anywhere}
+#article a{color:var(--link);text-decoration:none}
+#article a:hover{text-decoration:underline}
+#article a.dead{color:inherit;pointer-events:none}
+#article a[href^="#"]{color:var(--soft)}
+#article img{max-width:100%;height:auto}
+#article table{border-collapse:collapse;max-width:100%}
+#article .infobox{float:right;clear:right;width:300px;margin:0 0 16px 20px;font-size:14px;background:var(--panel);border:1px solid var(--line)}
+#article .infobox td,#article .infobox th{padding:4px 8px;vertical-align:top;text-align:left}
+#article .infobox-above,#article .infobox-title{font:700 18px Fredoka,sans-serif;text-align:center!important}
+#article figure,#article .thumb{float:right;clear:right;margin:0 0 16px 20px;max-width:280px;font-size:13px;color:var(--soft)}
+#article figure.mw-halign-left{float:left;margin:0 20px 16px 0}
+#article .wikitable td,#article .wikitable th{border:1px solid var(--line);padding:4px 8px}
+#article .hatnote{font-style:italic;color:var(--soft);padding-left:1.5em}
+#article .navbox{border:1px solid var(--line);font-size:13px;margin:12px 0;width:100%}
+#article .navbox th{background:var(--panel);padding:4px 8px}
+#article .navbox td{padding:2px 8px}
+#article .reflist,#article .references{font-size:13px}
+#article .mw-editsection,#article .mw-empty-elt,#article .noprint,#article .metadata,#article .ambox,#article .sistersitebox{display:none}
+#article blockquote{border-left:4px solid var(--line);margin-left:0;padding-left:16px}
+#article sup{line-height:0}
+#article .wikitable,#article .navbox{display:block;overflow-x:auto}
+@media(max-width:700px){#article .infobox,#article figure,#article .thumb{float:none;width:100%;max-width:100%;margin:0 0 16px}}
+
+/* win / give up */
+#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:10;padding:16px}
+.box{background:var(--bg);border-radius:20px;max-width:520px;width:100%;padding:28px;text-align:center}
+.box h2{font-size:40px;line-height:1.05;margin:8px 0}
+.box .big{display:flex;justify-content:center;gap:32px;margin:16px 0}
+.box .big b{display:block;font:700 40px Fredoka,sans-serif;color:var(--brown2)}
+.box ol{text-align:left;font-size:14px;max-height:30vh;overflow:auto;background:var(--panel);border-radius:12px;padding:10px 10px 10px 36px}
+footer{font-size:13px;color:var(--soft);text-align:center;padding:24px 16px;border-top:1px solid var(--line)}
+footer a{color:inherit}
+#start footer{color:#d9c2aa;border:0;padding:24px 0 0}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+</style>
+</head>
+<body>
+
+<section id="start">
+  <div class="card">
+    <svg viewBox="0 0 200 150" aria-hidden="true">
+      <ellipse cx="100" cy="140" rx="70" ry="8" fill="#0003"/>
+      <path d="M30 128c-8-22 14-34 30-30-6-20 14-36 34-28-2-22 26-34 38-14 4 6 2 14-2 18 22 0 34 22 22 38 18 4 22 24 8 34z" fill="#8a5a33"/>
+      <path d="M48 112c20 6 70 6 96 0M62 88c18 5 50 5 70 0M84 66c10 3 24 3 34 0" stroke="#6e4524" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="82" cy="104" r="7" fill="#fff"/><circle cx="118" cy="104" r="7" fill="#fff"/>
+      <circle cx="84" cy="105" r="3.5" fill="#222"/><circle cx="120" cy="105" r="3.5" fill="#222"/>
+      <path d="M88 118q12 10 24 0" stroke="#3b2412" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M146 30l6-14 6 14 14 6-14 6-6 14-6-14-14-6z" fill="#f4b32a"/>
+    </svg>
+    <h1>Road to Feces</h1>
+    <p>Start on a Wikipedia article. Click only links inside the article. Reach <b>Feces</b> in as few clicks as you can.</p>
+
+    <div class="today">
+      <small id="dayLabel">Daily puzzle</small>
+      <b id="startTitle">Loading…</b>
+      <small>to <b style="display:inline;font-size:inherit;color:var(--gold)">Feces</b></small>
+    </div>
+
+    <div class="row">
+      <button class="primary" id="playDaily">Play today's puzzle</button>
+      <button class="ghost" id="playRandom">Practice: random start</button>
+    </div>
+
+    <div class="stats">
+      <div><b id="stPlayed">0</b>days solved</div>
+      <div><b id="stStreak">0</b>day streak</div>
+      <div><b id="stBest">–</b>fewest clicks</div>
+    </div>
+
+    <details>
+      <summary>Challenge a friend from any page</summary>
+      <input id="custom" placeholder="Start article, e.g. Krillin" autocomplete="off">
+      <div class="row" style="justify-content:flex-start">
+        <button class="primary" id="playCustom">Play it</button>
+        <button class="ghost" id="copyLink">Copy challenge link</button>
+      </div>
+      <p id="shareLink"></p>
+    </details>
+
+    <footer>Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. This game isn't affiliated with or endorsed by the Wikimedia Foundation.</footer>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <header>
+    <div class="bar">
+      <div class="brand">Road to <span>Feces</span></div>
+      <div class="pill">Clicks <b id="clicks">0</b></div>
+      <div class="pill">Time <b id="timer">0:00</b></div>
+      <button id="backBtn" title="Go back (counts as a click)">Back</button>
+      <button id="hintBtn">Hint</button>
+      <button id="quitBtn">Give up</button>
+    </div>
+    <div id="trail"></div>
+  </header>
+  <main>
+    <div id="hints" class="hidden"></div>
+    <h1 id="title"></h1>
+    <div id="article"></div>
+  </main>
+  <footer id="credit"></footer>
+</section>
+
+<div id="loading" class="hidden"><div class="spin"></div></div>
+<div id="toast" class="hidden"></div>
+<div id="modal" class="hidden"><div class="box" id="box"></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const API = "https://en.wikipedia.org/w/api.php";
+const HEAD = {"Api-User-Agent": `RoadToFeces/1.0 (${CONTACT})`};
+const NS = /^(file|image|category|help|wikipedia|wp|template|special|portal|user|draft|module|mediawiki|timedtext|book|talk|media|wikt|wiktionary|.+ talk)$/i;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = t => t.replace(/_/g," ").trim().toLowerCase();
+const isGoal = t => [TARGET, ...ALSO_WIN].some(g => norm(g) === norm(t));
+
+const utcDay = (d = new Date()) => d.toISOString().slice(0,10);
+const today = utcDay();
+const dayNum = Math.round((Date.parse(today) - Date.parse(LAUNCH)) / 864e5) + 1;
+
+let store = {};
+try { store = JSON.parse(localStorage.getItem("rtf") || "{}"); } catch {}
+store.days ||= {};
+const save = () => { try { localStorage.setItem("rtf", JSON.stringify(store)); } catch {} };
+
+let game = null, tick = null, dailyStart = null, backlinks = null;
+
+async function api(params) {
+  const u = new URL(API);
+  for (const [k,v] of Object.entries({...params, format:"json", formatversion:2, origin:"*"})) u.searchParams.set(k, v);
+  let r;
+  try { r = await fetch(u, {headers: HEAD}); }
+  catch { r = await fetch(u).catch(() => { throw new Error("Can't reach Wikipedia. Open this page in a normal browser (Chrome, Safari) with internet on."); }); }
+  if (!r.ok) throw new Error("Wikipedia didn't answer (" + r.status + ")");
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.info || "Article not found");
+  return j;
+}
+
+async function getDailyStart() {
+  if (SCHEDULE[today]) return SCHEDULE[today];
+  try {
+    const r = await fetch(`https://en.wikipedia.org/api/rest_v1/feed/featured/${today.replace(/-/g,"/")}`, {headers: HEAD});
+    const j = await r.json();
+    if (j.tfa?.titles?.normalized) return j.tfa.titles.normalized;
+  } catch {}
+  const pool = ["Banana","Moon","Octopus","Great Wall of China","Pizza","Volcano","Jupiter","Penguin","Leonardo da Vinci","Chess"];
+  return pool[(dayNum % pool.length + pool.length) % pool.length];
+}
+
+async function randomStart() {
+  const j = await api({action:"query", list:"random", rnnamespace:0, rnlimit:5});
+  return j.query.random.map(p => p.title).find(t => !isGoal(t));
+}
+
+function stats() {
+  const solved = Object.entries(store.days).filter(([,v]) => v.won).map(([k]) => k).sort();
+  let streak = 0, d = new Date(today + "T00:00:00Z");
+  if (!store.days[today]?.won) d.setUTCDate(d.getUTCDate() - 1);
+  while (store.days[utcDay(d)]?.won) { streak++; d.setUTCDate(d.getUTCDate() - 1); }
+  const best = Math.min(...solved.map(k => store.days[k].clicks));
+  $("stPlayed").textContent = solved.length;
+  $("stStreak").textContent = streak;
+  $("stBest").textContent = isFinite(best) ? best : "–";
+}
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 2200);
+}
+
+const fmt = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+const elapsed = () => game ? Math.floor((Date.now() - game.t0) / 1000) : 0;
+
+function cleanHtml(html) {
+  return html.replace(/(["\s,(])\/\/upload\.wikimedia\.org/g, "$1https://upload.wikimedia.org");
+}
+
+async function load(title) {
+  $("loading").classList.remove("hidden");
+  try {
+    const j = await api({action:"parse", page:title, prop:"text", redirects:1, disableeditsection:1, disablelimitreport:1});
+    return {title: j.parse.title, html: cleanHtml(j.parse.text)};
+  } finally { $("loading").classList.add("hidden"); }
+}
+
+function render(page) {
+  $("title").textContent = page.title;
+  const a = $("article");
+  a.innerHTML = page.html;
+  for (const l of a.querySelectorAll("a")) {
+    const h = l.getAttribute("href") || "";
+    if (h.startsWith("#")) continue;
+    const m = h.match(/^\/wiki\/([^?#]+)/);
+    const t = m && decodeURIComponent(m[1]);
+    if (!t || (t.includes(":") && NS.test(t.split(":")[0]))) l.classList.add("dead");
+  }
+  for (const img of a.querySelectorAll("img")) img.loading = "lazy";
+  const url = "https://en.wikipedia.org/wiki/" + encodeURIComponent(page.title.replace(/ /g,"_"));
+  $("credit").innerHTML = `Text of “<a href="${url}" target="_blank" rel="noopener">${esc(page.title)}</a>” from Wikipedia, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Not affiliated with the Wikimedia Foundation.`;
+  $("trail").innerHTML = game.path.map(p => `<span>${esc(p)}</span>`).join("") +
+    (isGoal(page.title) ? "" : `<span class="goal">… ${esc(TARGET)}</span>`);
+  $("clicks").textContent = game.clicks;
+  scrollTo(0,0);
+}
+
+async function startGame(title, mode) {
+  game = {mode, start: title, path: [], clicks: 0, hints: 0, t0: Date.now(), done: false};
+  $("hints").classList.add("hidden");
+  try {
+    const page = await load(title);
+    game.start = page.title; game.path = [page.title]; game.t0 = Date.now();
+    $("start").classList.add("hidden"); $("game").classList.remove("hidden");
+    render(page);
+    clearInterval(tick); tick = setInterval(() => $("timer").textContent = fmt(elapsed()), 1000);
+    $("timer").textContent = "0:00";
+    if (isGoal(page.title)) finish(true);
+  } catch (e) { toast(e.message); }
+}
+
+async function go(title, isBack) {
+  if (!game || game.done) return;
+  try {
+    const page = await load(title);
+    game.clicks++;
+    if (isBack) game.path.pop(); else game.path.push(page.title);
+    render(page);
+    $("hints").classList.add("hidden");
+    if (isGoal(page.title)) finish(true);
+  } catch (e) { toast(e.message); }
+}
+
+function finish(won) {
+  game.done = true; clearInterval(tick);
+  const secs = elapsed();
+  const label = game.mode === "daily" ? `Daily #${dayNum}` : game.mode === "custom" ? "Challenge" : "Practice";
+  if (won && game.mode === "daily" && !store.days[today]?.won) {
+    store.days[today] = {won: true, clicks: game.clicks, secs, start: game.start};
+    save();
+  }
+  const text = `Road to Feces · ${label}\n${game.start} → Feces\n${won ? `${game.clicks} clicks in ${fmt(secs)}` : "Gave up"}${game.hints ? ` (${game.hints} hint${game.hints>1?"s":""})` : ""}\n${location.origin}${location.pathname}${game.mode === "custom" ? "?start=" + encodeURIComponent(game.start) : ""}`;
+  $("box").innerHTML = `
+    <h2>${won ? `You made it to ${esc(game.path[game.path.length-1])}!` : "Flushed out"}</h2>
+    <p>${esc(label)} · from <b>${esc(game.start)}</b></p>
+    ${won ? `<div class="big"><div><b>${game.clicks}</b>clicks</div><div><b>${fmt(secs)}</b>time</div><div><b>${game.hints}</b>hints</div></div>` : ""}
+    <ol>${game.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
+    <div class="row">
+      <button class="primary" id="shareBtn">Copy result</button>
+      <button class="ghost" id="homeBtn">Back to menu</button>
+    </div>`;
+  $("modal").classList.remove("hidden");
+  $("shareBtn").onclick = () => navigator.clipboard.writeText(text).then(() => toast("Result copied"), () => toast("Couldn't copy"));
+  $("homeBtn").onclick = home;
+}
+
+function home() {
+  $("modal").classList.add("hidden");
+  $("game").classList.add("hidden"); $("start").classList.remove("hidden");
+  clearInterval(tick); game = null; stats(); dailyButton();
+}
+
+function dailyButton() {
+  const d = store.days[today];
+  $("playDaily").textContent = d?.won ? `Solved in ${d.clicks} clicks · play again` : "Play today's puzzle";
+}
+
+async function hint() {
+  if (!game || game.done) return;
+  try {
+    if (!backlinks) {
+      const j = await api({action:"query", list:"backlinks", bltitle:TARGET, blnamespace:0, bllimit:500, blfilterredir:"nonredirects"});
+      backlinks = j.query.backlinks.map(b => b.title);
+    }
+    game.hints++;
+    const pick = [...backlinks].sort(() => Math.random() - .5).slice(0, 8);
+    $("hints").innerHTML = `<p>These articles link straight to Feces:</p>${pick.map(esc).join(" · ")}`;
+    $("hints").classList.remove("hidden");
+  } catch (e) { toast(e.message); }
+}
+
+$("article").addEventListener("click", e => {
+  const a = e.target.closest("a"); if (!a) return;
+  const h = a.getAttribute("href") || "";
+  if (h.startsWith("#")) return;
+  e.preventDefault();
+  const m = h.match(/^\/wiki\/([^?#]+)/);
+  if (!m || a.classList.contains("dead")) return toast("Only links to other articles count");
+  go(decodeURIComponent(m[1]).replace(/_/g," "));
+});
+
+$("backBtn").onclick = () => game && game.path.length > 1 ? go(game.path[game.path.length - 2], true) : toast("Nothing to go back to");
+$("hintBtn").onclick = hint;
+$("quitBtn").onclick = () => game && !game.done && finish(false);
+$("playDaily").onclick = () => dailyStart && startGame(dailyStart, "daily");
+$("playRandom").onclick = async () => { try { startGame(await randomStart(), "random"); } catch (e) { toast(e.message); } };
+const customLink = () => `${location.origin}${location.pathname}?start=${encodeURIComponent($("custom").value.trim())}`;
+$("playCustom").onclick = () => $("custom").value.trim() ? startGame($("custom").value.trim(), "custom") : toast("Type an article name first");
+$("copyLink").onclick = () => {
+  if (!$("custom").value.trim()) return toast("Type an article name first");
+  const l = customLink(); $("shareLink").textContent = l;
+  navigator.clipboard.writeText(l).then(() => toast("Link copied"), () => {});
+};
+
+stats(); dailyButton();
+$("dayLabel").textContent = `Daily puzzle #${dayNum} · ${new Date(today + "T00:00:00Z").toLocaleDateString(undefined, {timeZone:"UTC", month:"long", day:"numeric", year:"numeric"})}`;
+getDailyStart().then(t => { dailyStart = t; $("startTitle").textContent = t; });
+
+const qs = new URLSearchParams(location.search).get("start");
+if (qs) { $("custom").value = qs; startGame(qs, "custom"); }
+}
+</script>
+</body>
+</html>
