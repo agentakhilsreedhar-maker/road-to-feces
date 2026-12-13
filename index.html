@@ -7,7 +7,7 @@
 <meta name="description" content="Poopki: a daily race through Wikipedia articles. Everyone starts on the same page and has to click their way to Feces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,900&family=Inter:wght@400;600;700&family=Permanent+Marker&family=VT323&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script>
 /* ============================================================
    EDIT THIS PART: pick the start article for each day (UTC date).
@@ -26,100 +26,74 @@ const LAUNCH = "2026-12-13";             // puzzle #1
 const CONTACT = "your-email@example.com"; // Wikimedia asks apps to give a contact
 </script>
 <style>
-:root{color-scheme:dark;--beige1:#ece5d4;--beige2:#cfc4ab;--beige3:#a99d84;--gold:#ffc94a;--red:#ff4a3d}
+:root{color-scheme:dark;--cream:#fff3e8;--brown:#3b1409;--gold1:#ffe6a6;--gold2:#ffc24d;--glass:rgba(255,255,255,.13);--edge:rgba(255,255,255,.5)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;color:#efe6d8;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
-  background:radial-gradient(70vmax 60vmax at 6% -6%,#7a5634 0%,#3a281b 32%,#17110d 62%,#0c0907 100%) fixed,#0c0907}
-button{font:inherit;cursor:pointer;border:0}
-button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+body{margin:0;min-height:100vh;color:var(--cream);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(80% 60% at 70% 0%,#f0a988 0%,transparent 70%),radial-gradient(90% 70% at 10% 100%,#c98a9a 0%,transparent 70%),
+  linear-gradient(170deg,#d98f7d,#b86f72 45%,#a86a7a 75%,#c99aa6)}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .hidden{display:none!important}
-.key{min-height:44px;padding:0 16px;border-radius:9px;color:#2a2118;font-weight:700;
-  background:linear-gradient(#f5efe3,#d8ceb8);box-shadow:0 4px 0 var(--beige3),0 6px 12px #0006}
-.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--beige3)}
+.streaks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  border:1.5px solid var(--edge);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -2px 12px rgba(255,255,255,.08),0 30px 70px rgba(80,20,30,.35)}
 
-/* ---------- start screen: computer on a desk ---------- */
-#start{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 0 24px;position:relative}
-.lamp{position:absolute;left:-40px;top:-30px;width:190px;height:150px;pointer-events:none}
-.lamp i{position:absolute;inset:0 0 auto;height:110px;border-radius:0 0 90px 90px/0 0 40px 40px;transform:rotate(-18deg);
-  background:linear-gradient(160deg,#3b3a36,#141311);box-shadow:inset 0 -10px 20px #0008}
-.lamp b{position:absolute;left:30px;top:92px;width:150px;height:34px;border-radius:50%;transform:rotate(-18deg);
-  background:radial-gradient(#fff6dc,#ffd98a 45%,#ffb45200 72%);filter:blur(2px)}
-.scene{container-type:inline-size;width:min(84vw,600px,66vh);position:relative;margin-top:2cqw}
-.monitor{position:relative;padding:6cqw 7cqw 0;border-radius:4cqw 4cqw 3cqw 3cqw;
-  background:linear-gradient(170deg,#f3ecdc,var(--beige1) 30%,var(--beige2));
-  box-shadow:inset 0 .6cqw 0 #fffaf0,inset 0 -1cqw 2cqw #0002,0 4cqw 8cqw #000c,-6cqw -4cqw 14cqw #ffc06a22}
-.bezel{padding:2.2cqw;border-radius:3cqw;background:linear-gradient(#cdc2a9,#ded4bf);box-shadow:inset 0 .8cqw 1.6cqw #0005}
-.screen{position:relative;min-height:62cqw;border-radius:4.5cqw/5.5cqw;overflow:hidden;
-  background:radial-gradient(120% 100% at 50% 45%,#2a1f1a,#120d0b 60%,#070505);
-  box-shadow:inset 0 0 5cqw #000,0 0 6cqw #ff5a3c22;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5cqw 14cqw 6cqw}
-.screen::before{content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(#ffffff08 0 1px,transparent 1px 3px)}
-.screen::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(80% 50% at 25% 10%,#ffffff12,transparent 60%),radial-gradient(130% 110% at 50% 50%,transparent 60%,#000a)}
-.screen>*{position:relative;z-index:1}
-.mono{font-family:VT323,monospace;letter-spacing:.02em}
-.date{font-size:max(13px,3.4cqw);color:#c9b49a;margin:0}
-h1.logo{font:italic 900 13cqw/1.05 Fraunces,Georgia,serif;margin:1.5cqw 0 2.5cqw;padding:0 2cqw;
-  background:linear-gradient(95deg,#ffb347,var(--red) 55%,#ff5c8a);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 1.6cqw #ff4a3d99)}
-.route{display:grid;gap:.4cqw;margin-bottom:3.6cqw}
-.route .lbl{font-size:max(13px,3.2cqw);color:#9d8a74;text-transform:lowercase}
-.route b{font:700 5.6cqw/1.12 Inter,sans-serif;color:#fff;text-wrap:balance;text-shadow:0 0 1.5cqw #ffffff55}
-.route b.end{color:var(--gold);text-shadow:0 0 1.5cqw #ffc94a88}
-#playDaily{font-family:VT323,monospace;font-size:max(18px,4.4cqw);color:var(--gold);background:#ffc94a14;
-  border:2px solid var(--gold);border-radius:1.4cqw;min-height:44px;padding:.6cqw 3.4cqw;box-shadow:0 0 2.4cqw #ffc94a44}
-#playDaily:hover{background:#ffc94a2a}
-#playDaily::after{content:"_";animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.chin{height:12cqw;display:flex;align-items:center;justify-content:space-between;padding:0 3cqw}
-.chin .brand{font:italic 900 4cqw Fraunces,serif;color:#b9ad94;text-shadow:0 1px 0 #fff8,0 -1px 0 #0002}
-.vents{width:22cqw;height:4cqw;background:repeating-linear-gradient(90deg,#8f846e 0 .6cqw,transparent .6cqw 1.6cqw);border-radius:.6cqw;opacity:.6}
-.power{display:flex;align-items:center;gap:1.6cqw}
-.power i{width:1.4cqw;height:1.4cqw;border-radius:50%;background:#58ff7a;box-shadow:0 0 1.4cqw #58ff7a}
-.power b{width:4.4cqw;height:4.4cqw;border-radius:50%;background:linear-gradient(#e7dfcd,#bfb39a);box-shadow:inset 0 -.4cqw .6cqw #0003,0 .3cqw 0 #fff8}
-.stand{width:34cqw;height:7cqw;margin:0 auto;background:linear-gradient(#bdb197,#d8ceb8);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
-.base{width:52cqw;height:3cqw;margin:0 auto;border-radius:1.5cqw 1.5cqw .6cqw .6cqw;background:linear-gradient(#e1d8c4,#b3a78e);box-shadow:0 2cqw 3cqw #000b}
-.kb{width:100cqw;margin:2.6cqw 0 0;padding:2.2cqw;border-radius:2cqw;display:grid;gap:.9cqw;
-  background:linear-gradient(#e6decd,#c4b9a1);box-shadow:inset 0 .5cqw 0 #fff8,0 3cqw 4cqw #000c;
-  transform:perspective(70cqw) rotateX(34deg);transform-origin:top}
-.kr{display:flex;gap:.9cqw}
-.kr span{flex:1;height:4.6cqw;border-radius:.7cqw;background:linear-gradient(#f6f0e4,#d9cfba);box-shadow:0 .55cqw 0 var(--beige3)}
-.kr .w2{flex:1.8}.kr .w8{flex:7}
-.kr .led{flex:.4;box-shadow:none;background:none;display:grid;place-items:center}
-.kr .led::before{content:"";width:1cqw;height:1cqw;border-radius:50%;background:#58ff7a;box-shadow:0 0 1.2cqw #58ff7a}
-.paper{position:absolute;background:#ece6da;box-shadow:0 1cqw 2cqw #0008}
-.note{position:absolute;z-index:3;width:22cqw;aspect-ratio:1;padding:1.6cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;font:max(12px,3.9cqw)/1.05 "Permanent Marker",cursive;color:#1b1713;transform:rotate(var(--r));
-  box-shadow:0 1.2cqw 2.2cqw #0008,inset 0 -1cqw 1.6cqw #0000000d}
-.note::before{content:"";position:absolute;top:-1.4cqw;width:9cqw;height:3cqw;background:#ffffff55;transform:rotate(calc(var(--r)*-1.5))}
-.note b{display:block;font-size:9cqw;line-height:1}
-.y{background:#f6e35d}.m{background:#a9dcc0}.t{background:#79c6cb}.p{background:#f0418a;color:#fff}
-#n1{left:-6cqw;top:16cqw;--r:-5deg}#n2{left:-4cqw;top:44cqw;--r:3deg}#n3{left:-1cqw;top:74cqw;--r:-7deg}
-#n4{right:-6cqw;top:12cqw;--r:5deg}#n5{right:-5cqw;top:41cqw;--r:-3deg}#n6{right:-2cqw;top:71cqw;--r:6deg}
-.credit{font-size:13px;color:#a8998a;text-align:center;max-width:640px;padding:28px 16px 0;margin:0 auto}
+/* ---------- start ---------- */
+#start{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 14px}
+.card{width:min(100%,640px);border-radius:clamp(36px,9vw,64px);padding:clamp(28px,6vw,44px) clamp(16px,5vw,40px) clamp(22px,5vw,34px);text-align:center;position:relative}
+.card h1{font:700 clamp(46px,13vw,76px)/1 Fredoka,sans-serif;margin:0;color:var(--cream);text-shadow:0 2px 0 #fff6,0 8px 24px rgba(90,20,20,.35)}
+.lead{margin:12px auto 0;max-width:40ch;font-size:clamp(15px,3.6vw,18px);color:#fff0e6}
+.lead b{font-weight:800}
+.date{margin:12px 0 0;font-size:clamp(15px,3.6vw,18px);color:#fff}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(6px,2vw,14px);margin-top:20px;position:relative;z-index:2}
+.pill{min-height:clamp(84px,22vw,124px);border-radius:clamp(26px,7vw,44px);display:flex;align-items:center;justify-content:center;gap:8px;padding:10px clamp(10px,3vw,20px);
+  font:700 clamp(21px,5.6vw,38px)/1.05 Fredoka,sans-serif;color:var(--brown);text-wrap:balance}
+.pill.a{background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,236,230,.62));border:2px solid rgba(255,255,255,.85);
+  box-shadow:inset 0 3px 0 #fff,inset 0 -6px 16px rgba(220,150,140,.35),0 0 28px rgba(255,220,200,.6),0 14px 30px rgba(90,20,30,.25)}
+.pill.b{position:relative;background:linear-gradient(180deg,var(--gold1),#ffd277 55%,var(--gold2));border:2px solid #fff3c9;
+  box-shadow:inset 0 3px 0 #fffbe8,inset 0 -6px 16px rgba(230,140,30,.35),0 0 36px rgba(255,200,90,.85),0 14px 30px rgba(120,50,10,.3)}
+.pill svg.mini{width:1.05em;height:1.05em;flex:none}
+.arrow{width:clamp(30px,8vw,64px);height:auto}
+.burst{position:absolute;right:-6px;top:-34px;width:clamp(48px,11vw,80px)}
+.hero{position:relative;margin:-26px auto 0;width:min(78%,330px);z-index:1}
+.hero svg{display:block;width:100%;height:auto;overflow:visible}
+#playDaily{display:block;width:100%;min-height:clamp(58px,14vw,74px);border-radius:999px;margin-top:6px;
+  font:800 clamp(19px,4.8vw,26px)/1 Nunito,sans-serif;color:var(--brown);
+  background:linear-gradient(180deg,#ffd75e,#ffb81f 60%,#f6a10f);border:2px solid #ffe9a0;
+  box-shadow:inset 0 3px 0 #fff3c0,inset 0 -5px 10px rgba(200,100,0,.3),0 0 30px rgba(255,190,60,.7),0 12px 26px rgba(110,40,0,.3);transition:transform .15s}
+#playDaily:hover{transform:translateY(-2px)}
+#playDaily:active{transform:translateY(1px)}
+.bar{margin-top:16px;border-radius:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 6px}
+.bar div{padding:2px 6px;font-size:clamp(14px,3.4vw,17px);color:#fff0e6}
+.bar div+div{border-left:1.5px solid rgba(255,255,255,.35)}
+.bar b{display:block;font:700 clamp(26px,6vw,34px)/1.1 Fredoka,sans-serif;color:#fff}
+.tips{margin-top:12px;border-radius:999px;padding:14px 22px;display:flex;align-items:center;gap:14px;text-align:left;font-size:clamp(14px,3.6vw,18px);color:#fff}
+.tips svg{width:22px;flex:none}
+.credit{position:relative;z-index:1;font-size:13px;color:#fbe4dc;text-align:center;max-width:600px;margin:18px auto 0;padding:0 8px}
 .credit a{color:inherit}
 
-/* ---------- game screen ---------- */
-header{position:sticky;top:0;z-index:5;background:#0f0c0aee;backdrop-filter:blur(6px);border-bottom:1px solid #3a2c20;padding:10px 16px}
-.bar{max-width:1040px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.bar .logo-s{font:italic 900 28px/1 Fraunces,serif;margin-right:auto;background:linear-gradient(95deg,#ffb347,var(--red) 55%,#ff5c8a);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.pill{font-family:VT323,monospace;font-size:20px;background:#241b14;border:1px solid #3d2f22;border-radius:8px;padding:4px 12px;color:#c9b49a;white-space:nowrap}
-.pill b{color:var(--gold);font-weight:400}
-#trail{max-width:1040px;margin:8px auto 0;font:18px/1.2 VT323,monospace;color:#c9b49a;display:flex;flex-wrap:wrap;gap:2px 8px}
-#trail span:not(:last-child)::after{content:"→";margin-left:8px;opacity:.6}
-#trail .goal{color:var(--gold)}
-main{max-width:1000px;margin:24px auto;background:#fbf8f2;color:#1d1712;border-radius:6px;box-shadow:0 24px 60px #000c;
-  padding:24px clamp(16px,4vw,48px) 48px;--panel:#f1ebe1;--line:#e2d9cb;--soft:#6b5f55;--link:#2a5db0}
-main h1{font:700 clamp(30px,5vw,44px)/1.1 Inter,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px;letter-spacing:-.02em}
-#hints{background:#79c6cb;color:#13201f;padding:14px 18px;margin-bottom:16px;transform:rotate(-.6deg);box-shadow:0 8px 18px #0003}
-#hints p{margin:0 0 6px;font:18px "Permanent Marker",cursive}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0008;z-index:4}
-.spin{font:28px VT323,monospace;color:var(--gold);text-shadow:0 0 10px #ffc94a88}
-.spin::after{content:"_";animation:blink 1s steps(1) infinite}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f6e35d;color:#1b1713;padding:10px 18px;z-index:9;font:17px "Permanent Marker",cursive;box-shadow:0 8px 20px #0008}
-.gfoot{font-size:13px;color:#a8998a;text-align:center;padding:0 16px 32px}
+/* ---------- game ---------- */
+#game{position:relative;z-index:1}
+header{position:sticky;top:0;z-index:5;padding:10px 12px}
+.hbar{max-width:1040px;margin:auto;border-radius:28px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logo-s{font:700 26px/1 Fredoka,sans-serif;margin-right:auto;color:var(--cream)}
+.chip{border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);white-space:nowrap;font-weight:700}
+.chip b{font:700 18px Fredoka,sans-serif;color:#ffe08a}
+.gbtn{min-height:44px;padding:0 18px;border-radius:999px;font-weight:800;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.55)}
+.gbtn.y{background:linear-gradient(#ffd75e,#ffb81f);color:var(--brown);border-color:#ffe9a0}
+#trail{max-width:1040px;margin:8px auto 0;padding:0 8px;font-size:14px;color:#fff0e6;display:flex;flex-wrap:wrap;gap:2px 8px}
+#trail span:not(:last-child)::after{content:"→";margin-left:8px;opacity:.7}
+#trail .goal{color:#ffe08a;font-weight:800}
+main{max-width:1000px;margin:8px auto 24px;background:rgba(255,252,249,.96);color:#24130d;border-radius:32px;box-shadow:0 30px 70px rgba(80,20,30,.35);
+  padding:24px clamp(16px,4vw,48px) 48px;font-weight:500;--panel:#f7efe9;--line:#eadbd2;--soft:#7a6259;--link:#2a5db0}
+main h1{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+#hints{background:linear-gradient(#fff1c4,#ffe08a);border-radius:20px;padding:14px 18px;margin-bottom:16px}
+#hints p{margin:0 0 6px;font-weight:800}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:rgba(120,50,60,.25);z-index:4}
+.spin{width:52px;height:52px;border-radius:50%;border:5px solid rgba(255,255,255,.4);border-top-color:#ffc24d;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(1turn)}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff7ee;color:var(--brown);padding:12px 20px;border-radius:999px;z-index:9;font-weight:800;box-shadow:0 10px 30px rgba(80,20,30,.35)}
+.gfoot{font-size:13px;color:#fbe4dc;text-align:center;padding:0 16px 32px}
 .gfoot a{color:inherit}
 
 /* wikipedia article styling */
@@ -147,67 +121,144 @@ main h1{font:700 clamp(30px,5vw,44px)/1.1 Inter,sans-serif;margin:8px 0 16px;bor
 #article .wikitable,#article .navbox{display:block;overflow-x:auto}
 @media(max-width:700px){#article .infobox,#article figure,#article .thumb{float:none;width:100%;max-width:100%;margin:0 0 16px}}
 
-/* result note */
-#modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:10;padding:16px}
-.box{background:#f6e35d;color:#1b1713;max-width:500px;width:100%;padding:30px 26px 26px;text-align:center;transform:rotate(-1.2deg);box-shadow:0 30px 60px #000c;position:relative}
-.box::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:30px;margin-left:-60px;background:#ffffff66;transform:rotate(2deg)}
-.box h2{font:clamp(28px,7vw,40px)/1.1 "Permanent Marker",cursive;margin:4px 0 8px}
-.box .big{display:flex;justify-content:center;gap:28px;margin:14px 0}
-.box .big b{display:block;font:44px/1 "Permanent Marker",cursive}
-.box ol{text-align:left;font-size:14px;max-height:30vh;overflow:auto;background:#fffbe0aa;padding:10px 10px 10px 36px;margin:12px 0 18px}
+/* result */
+#modal{position:fixed;inset:0;background:rgba(90,30,40,.45);display:grid;place-items:center;z-index:10;padding:16px}
+.box{max-width:500px;width:100%;border-radius:44px;padding:26px 22px 24px;text-align:center;background:rgba(255,255,255,.2)}
+.box .face{width:150px;margin:-80px auto 0}
+.box h2{font:700 clamp(28px,7vw,38px)/1.1 Fredoka,sans-serif;margin:6px 0}
+.box .big{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0;border-radius:26px;padding:10px 4px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.4)}
+.box .big div+div{border-left:1.5px solid rgba(255,255,255,.35)}
+.box .big b{display:block;font:700 34px/1.1 Fredoka,sans-serif;color:#ffe08a}
+.box ol{text-align:left;font-size:15px;max-height:28vh;overflow:auto;background:rgba(255,255,255,.14);border-radius:20px;padding:10px 10px 10px 36px;margin:0 0 18px}
 .box .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-@media(max-width:600px){.lamp{transform:scale(.7);transform-origin:0 0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
+<svg class="streaks" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+  <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-50 330 C200 140 420 60 760 -40" stroke="#ffd9b8" stroke-width="10" opacity=".35" filter="url(#glow)"/>
+    <path d="M-50 330 C200 140 420 60 760 -40" stroke="#fff1e2" stroke-width="2.2" opacity=".85"/>
+    <path d="M1050 140 C820 330 900 560 1050 700" stroke="#ffcfa6" stroke-width="12" opacity=".3" filter="url(#glow)"/>
+    <path d="M1050 140 C820 330 900 560 1050 700" stroke="#ffe7d0" stroke-width="2" opacity=".75"/>
+    <path d="M-40 760 C260 700 520 820 1040 640" stroke="#ffd2b0" stroke-width="9" opacity=".25" filter="url(#glow)"/>
+    <path d="M-40 760 C260 700 520 820 1040 640" stroke="#fff0e0" stroke-width="1.6" opacity=".6"/>
+    <path d="M620 1040 C700 880 880 820 1040 860" stroke="#ffe0c2" stroke-width="1.4" opacity=".5"/>
+  </g>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="gBody" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#e9a067"/><stop offset=".45" stop-color="#c06733"/><stop offset="1" stop-color="#7d3414"/></radialGradient>
+    <linearGradient id="gLimb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0a46c"/><stop offset="1" stop-color="#b85d2c"/></linearGradient>
+    <radialGradient id="gGlass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".5" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></radialGradient>
+    <radialGradient id="gFloor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9d4" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9d4" stop-opacity="0"/></radialGradient>
+    <symbol id="poop" viewBox="0 0 100 100">
+      <path d="M50 8c-4 6 2 10-4 15-9 2-14 8-12 15-10 2-16 10-13 18-10 3-14 12-10 20 3 7 12 12 40 12s38-5 41-12c4-8 0-17-10-20 3-8-3-16-13-18 2-8-4-14-12-15 1-6-2-12-7-15z" fill="url(#gBody)"/>
+      <path d="M30 56c12 5 30 5 41 0M24 76c16 6 38 6 54 0M36 38c9 3 21 3 28 0" stroke="#6e2b10" stroke-opacity=".45" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <ellipse cx="36" cy="44" rx="7" ry="3" fill="#fff" opacity=".35"/>
+    </symbol>
+  </defs>
+</svg>
+
 <section id="start">
-  <div class="lamp" aria-hidden="true"><i></i><b></b></div>
-  <div class="scene">
-    <div class="monitor">
-      <div class="bezel">
-        <div class="screen">
-          <p class="date mono" id="dayLabel">Daily puzzle</p>
-          <h1 class="logo">Poopki</h1>
-          <div class="route">
-            <span class="lbl mono">from</span>
-            <b id="startTitle">Loading…</b>
-            <span class="lbl mono">to</span>
-            <b class="end">Feces</b>
-          </div>
-          <button id="playDaily">Play today's puzzle</button>
-        </div>
-      </div>
-      <div class="chin">
-        <span class="vents"></span>
-        <span class="brand">poopki</span>
-        <span class="power"><i></i><b></b></span>
+  <div class="card glass">
+    <h1>Poopki</h1>
+    <p class="lead">Start on a Wikipedia article. Click only links inside the article. Reach <b>Feces</b> in as few clicks as you can.</p>
+    <p class="date" id="dayLabel">Daily puzzle</p>
+
+    <div class="route">
+      <div class="pill a" id="startTitle">Loading…</div>
+      <svg class="arrow" viewBox="0 0 64 40" aria-label="to"><path d="M4 20h50M38 6l16 14-16 14" stroke="#fff4ea" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="pill b">Feces <svg class="mini" aria-hidden="true"><use href="#poop"/></svg>
+        <svg class="burst" viewBox="0 0 80 60" aria-hidden="true"><path d="M14 40l2-26M34 42l14-22M48 54l22-10" stroke="#fff4ea" stroke-width="5" stroke-linecap="round"/></svg>
       </div>
     </div>
-    <div class="stand"></div>
-    <div class="base"></div>
-    <div class="kb" id="kb" aria-hidden="true"></div>
 
-    <div class="note y" id="n1">Days solved<b id="stPlayed">0</b></div>
-    <div class="note m" id="n2">Streak<b id="stStreak">0</b></div>
-    <div class="note y" id="n3">Best<b id="stBest">–</b>clicks</div>
-    <div class="note t" id="n4">Only click links in the article</div>
-    <div class="note y" id="n5">Back costs 1 click</div>
-    <div class="note p" id="n6">Stuck? Hit Hint</div>
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 320 330"><g id="heroArt">
+        <ellipse cx="160" cy="308" rx="150" ry="22" fill="url(#gFloor)"/>
+        <ellipse cx="160" cy="306" rx="70" ry="9" fill="#5a1d10" opacity=".3"/>
+        <!-- legs -->
+        <path d="M138 232 C134 262 130 280 128 296" stroke="#b55a2a" stroke-width="22" stroke-linecap="round" fill="none"/>
+        <path d="M184 232 C188 262 192 280 194 296" stroke="#b55a2a" stroke-width="22" stroke-linecap="round" fill="none"/>
+        <path d="M134 240 C131 262 128 280 126 292" stroke="#efa36c" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>
+        <path d="M180 240 C183 262 186 280 188 292" stroke="#efa36c" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>
+        <ellipse cx="116" cy="300" rx="26" ry="11" fill="url(#gLimb)"/>
+        <ellipse cx="206" cy="300" rx="26" ry="11" fill="url(#gLimb)"/>
+        <ellipse cx="108" cy="295" rx="10" ry="3.5" fill="#fff" opacity=".35"/>
+        <ellipse cx="198" cy="295" rx="10" ry="3.5" fill="#fff" opacity=".35"/>
+        <!-- left arm + open hand -->
+        <path d="M98 200 C80 212 66 222 52 226" stroke="url(#gLimb)" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <g fill="url(#gLimb)">
+          <circle cx="46" cy="228" r="12"/>
+          <rect x="22" y="214" width="22" height="8" rx="4" transform="rotate(-20 33 218)"/>
+          <rect x="18" y="226" width="24" height="8" rx="4" transform="rotate(-4 30 230)"/>
+          <rect x="22" y="238" width="22" height="8" rx="4" transform="rotate(14 33 242)"/>
+          <rect x="40" y="208" width="8" height="18" rx="4" transform="rotate(-30 44 217)"/>
+        </g>
+        <!-- right arm pointing up -->
+        <path d="M218 178 C238 166 250 150 256 130" stroke="url(#gLimb)" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <g fill="url(#gLimb)">
+          <circle cx="258" cy="122" r="13"/>
+          <rect x="257" y="70" width="11" height="46" rx="5.5" transform="rotate(14 262 116)"/>
+          <circle cx="270" cy="124" r="6"/><circle cx="268" cy="134" r="6"/><circle cx="246" cy="118" r="6"/>
+        </g>
+        <path d="M262 78 l3 12" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+        <path d="M284 92l16-8M286 110l18 2M280 76l10-14" stroke="#fff4ea" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- body -->
+        <g>
+          <ellipse cx="160" cy="212" rx="82" ry="38" fill="url(#gBody)"/>
+          <ellipse cx="158" cy="168" rx="64" ry="32" fill="url(#gBody)"/>
+          <ellipse cx="156" cy="130" rx="46" ry="25" fill="url(#gBody)"/>
+          <path d="M156 110 C136 108 132 86 150 80 C166 76 172 58 164 44 C188 54 190 86 174 100 C168 106 164 110 156 110Z" fill="url(#gBody)"/>
+          <path d="M98 196 C130 210 190 210 226 194" stroke="#6b2a0f" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M116 150 C140 162 178 162 202 150" stroke="#6b2a0f" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M126 116 C142 124 170 124 186 116" stroke="#6b2a0f" stroke-opacity=".35" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="118" cy="198" rx="20" ry="8" fill="#fff" opacity=".28" transform="rotate(-12 118 198)"/>
+          <ellipse cx="126" cy="156" rx="16" ry="7" fill="#fff" opacity=".3" transform="rotate(-14 126 156)"/>
+          <ellipse cx="136" cy="120" rx="12" ry="5" fill="#fff" opacity=".32" transform="rotate(-14 136 120)"/>
+          <ellipse cx="152" cy="74" rx="6" ry="3" fill="#fff" opacity=".4" transform="rotate(-30 152 74)"/>
+        </g>
+        <!-- face -->
+        <ellipse cx="136" cy="170" rx="6" ry="7.5" fill="#1a0a05"/>
+        <circle cx="138" cy="167" r="2" fill="#fff"/>
+        <circle cx="180" cy="168" r="25" fill="#c06733" opacity=".35"/>
+        <ellipse cx="180" cy="170" rx="10" ry="12" fill="#1a0a05"/>
+        <circle cx="184" cy="165" r="3.4" fill="#fff"/>
+        <circle cx="180" cy="168" r="25" fill="url(#gGlass)" stroke="#f6e6dc" stroke-width="5"/>
+        <path d="M164 156 a20 20 0 0 1 14 -10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85"/>
+        <path d="M148 190 q10 7 20 0" stroke="#3a1206" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </g></svg>
+    </div>
+
+    <button id="playDaily">Play today's puzzle</button>
+
+    <div class="bar glass">
+      <div><b id="stPlayed">0</b>days solved</div>
+      <div><b id="stStreak">0</b>day streak</div>
+      <div><b id="stBest">–</b>fewest clicks</div>
+    </div>
+
+    <div class="tips glass">
+      <svg viewBox="0 0 22 24" aria-hidden="true"><path d="M3 2l17 10L3 22z" fill="#fff"/></svg>
+      <span>Back costs 1 click. Stuck? Tap Hint.</span>
+    </div>
   </div>
-  <p class="credit">Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Poopki isn't affiliated with or endorsed by the Wikimedia Foundation.</p>
+  <p class="credit">Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Poopki isn't affiliated with or endorsed by the Wikimedia Foundation.</p>
 </section>
 
 <section id="game" class="hidden">
   <header>
-    <div class="bar">
+    <div class="hbar glass">
       <div class="logo-s">Poopki</div>
-      <div class="pill">clicks <b id="clicks">0</b></div>
-      <div class="pill">time <b id="timer">0:00</b></div>
-      <button class="key" id="backBtn" title="Go back (costs 1 click)">Back</button>
-      <button class="key" id="hintBtn">Hint</button>
-      <button class="key" id="quitBtn">Give up</button>
+      <div class="chip">clicks <b id="clicks">0</b></div>
+      <div class="chip">time <b id="timer">0:00</b></div>
+      <button class="gbtn" id="backBtn" title="Go back (costs 1 click)">Back</button>
+      <button class="gbtn y" id="hintBtn">Hint</button>
+      <button class="gbtn" id="quitBtn">Give up</button>
     </div>
     <div id="trail"></div>
   </header>
@@ -219,9 +270,9 @@ main h1{font:700 clamp(30px,5vw,44px)/1.1 Inter,sans-serif;margin:8px 0 16px;bor
   <p class="gfoot" id="credit"></p>
 </section>
 
-<div id="loading" class="hidden"><div class="spin">loading</div></div>
+<div id="loading" class="hidden"><div class="spin"></div></div>
 <div id="toast" class="hidden"></div>
-<div id="modal" class="hidden"><div class="box" id="box"></div></div>
+<div id="modal" class="hidden"><div class="box glass" id="box"></div></div>
 
 <script>
 {
@@ -243,12 +294,6 @@ store.days ||= {};
 const save = () => { try { localStorage.setItem("rtf", JSON.stringify(store)); } catch {} };
 
 let game = null, tick = null, dailyStart = null, backlinks = null;
-
-// decorative keyboard
-$("kb").innerHTML = [[14,"",""],[13,"w2",""],[12,"w2","w2"],[0,"",""]].map(([n,a,b], i) => {
-  if (i === 3) return `<div class="kr"><span class="w2"></span><span class="w2"></span><span class="w8"></span><span class="w2"></span><span class="w2"></span><span class="led"></span></div>`;
-  return `<div class="kr">${a ? `<span class="${a}"></span>` : ""}${"<span></span>".repeat(n)}${b ? `<span class="${b}"></span>` : ""}</div>`;
-}).join("");
 
 async function api(params) {
   const u = new URL(API);
@@ -359,13 +404,14 @@ function finish(won) {
   const end = game.path[game.path.length - 1];
   const text = `Poopki #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} clicks in ${fmt(secs)}` : "Gave up"}${game.hints ? ` (${game.hints} hint${game.hints > 1 ? "s" : ""})` : ""}\n${location.origin}${location.pathname}`;
   $("box").innerHTML = `
+    <svg class="face" viewBox="0 30 320 300" aria-hidden="true"><use href="#heroArt"/></svg>
     <h2>${won ? `You made it to ${esc(end)}!` : "Flushed out"}</h2>
     <p>Poopki #${dayNum} · from <b>${esc(game.start)}</b></p>
     ${won ? `<div class="big"><div><b>${game.clicks}</b>clicks</div><div><b>${fmt(secs)}</b>time</div><div><b>${game.hints}</b>hints</div></div>` : ""}
     <ol>${game.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
     <div class="row">
-      <button class="key" id="shareBtn">Copy result</button>
-      <button class="key" id="homeBtn">Back to desk</button>
+      <button class="gbtn y" id="shareBtn">Copy result</button>
+      <button class="gbtn" id="homeBtn">Back to home</button>
     </div>`;
   $("modal").classList.remove("hidden");
   $("shareBtn").onclick = () => navigator.clipboard.writeText(text).then(() => toast("Result copied"), () => toast("Couldn't copy"));
@@ -409,7 +455,7 @@ $("playDaily").onclick = () => dailyStart && startGame(dailyStart);
 addEventListener("keydown", e => { if (e.key === "Enter" && !game && dailyStart && document.activeElement === document.body) startGame(dailyStart); });
 
 stats();
-$("dayLabel").textContent = `daily puzzle #${dayNum} · ${new Date(today + "T00:00:00Z").toLocaleDateString(undefined, {timeZone:"UTC", month:"short", day:"numeric", year:"numeric"})}`;
+$("dayLabel").textContent = `Daily puzzle #${dayNum} · ${new Date(today + "T00:00:00Z").toLocaleDateString(undefined, {timeZone:"UTC", month:"long", day:"numeric", year:"numeric"})}`;
 getDailyStart().then(t => { dailyStart = t; $("startTitle").textContent = t; });
 }
 </script>
