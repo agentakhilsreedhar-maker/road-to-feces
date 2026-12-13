@@ -3,17 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Road to Feces</title>
-<meta name="description" content="A daily race through Wikipedia articles. Everyone starts on the same page and has to click their way to Feces.">
+<title>Poopki</title>
+<meta name="description" content="Poopki: a daily race through Wikipedia articles. Everyone starts on the same page and has to click their way to Feces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-<style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,900&family=Inter:wght@400;600;700&family=Permanent+Marker&family=VT323&display=swap" rel="stylesheet">
+<script>
 /* ============================================================
    EDIT THIS PART: pick the start article for each day (UTC date).
    Days you leave out use Wikipedia's "Today's featured article".
    ============================================================ */
-</style>
-<script>
 const SCHEDULE = {
   "2026-12-13": "Benjamin Netanyahu",
   "2026-12-14": "Eiffel Tower",
@@ -22,61 +21,106 @@ const SCHEDULE = {
   "2026-12-17": "Volcano",
 };
 const TARGET = "Feces";
-const ALSO_WIN = ["Human feces"];       // reaching any of these also wins
-const LAUNCH = "2026-12-13";            // puzzle #1
+const ALSO_WIN = ["Human feces"];        // reaching any of these also wins
+const LAUNCH = "2026-12-13";             // puzzle #1
 const CONTACT = "your-email@example.com"; // Wikimedia asks apps to give a contact
 </script>
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#fff,#16110d);--ink:light-dark(#1d1712,#f1ebe4);--soft:light-dark(#6b5f55,#b5a99d);
-  --brown:#5b3a21;--brown2:light-dark(#7a5232,#3a2615);--gold:#f4b32a;--line:light-dark(#e6dfd8,#33281f);
-  --panel:light-dark(#f6f2ee,#211912);--link:light-dark(#2a5db0,#8fb4ff)}
+:root{color-scheme:dark;--beige1:#ece5d4;--beige2:#cfc4ab;--beige3:#a99d84;--gold:#ffc94a;--red:#ff4a3d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.brand{font-family:Fredoka,Inter,sans-serif}
-button,input{font:inherit}
-button{min-height:44px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;font-weight:600}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.primary{background:var(--gold);color:#2b1a0c}
-.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+body{margin:0;min-height:100vh;color:#efe6d8;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(70vmax 60vmax at 6% -6%,#7a5634 0%,#3a281b 32%,#17110d 62%,#0c0907 100%) fixed,#0c0907}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .hidden{display:none!important}
+.key{min-height:44px;padding:0 16px;border-radius:9px;color:#2a2118;font-weight:700;
+  background:linear-gradient(#f5efe3,#d8ceb8);box-shadow:0 4px 0 var(--beige3),0 6px 12px #0006}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--beige3)}
 
-/* start screen */
-#start{min-height:100vh;background:var(--brown);color:#fbf3ea;display:grid;place-items:center;padding:32px 16px}
-.card{max-width:640px;width:100%;text-align:center}
-.card svg{width:min(220px,50vw);height:auto}
-.card h1{font-size:clamp(40px,8vw,64px);line-height:1.05;margin:8px 0}
-.card p{color:#e6d4c2;max-width:52ch;margin:8px auto}
-.today{background:#00000033;border-radius:18px;padding:20px;margin:24px 0}
-.today small{display:block;color:#d9c2aa}
-.today b{display:block;font:700 clamp(26px,5vw,36px)/1.1 Fredoka,sans-serif;margin:6px 0 2px}
-.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-.stats{display:flex;gap:24px;justify-content:center;margin-top:20px;color:#d9c2aa;font-size:14px}
-.stats b{display:block;font:700 26px Fredoka,sans-serif;color:#fff}
-details{margin-top:28px;text-align:left;background:#00000026;border-radius:14px;padding:12px 16px}
-summary{cursor:pointer;font-weight:600}
-details input{width:100%;min-height:44px;font-size:16px;padding:0 12px;border-radius:10px;border:0;margin:10px 0}
-#shareLink{word-break:break-all;font-size:14px;color:#ffe3a1}
+/* ---------- start screen: computer on a desk ---------- */
+#start{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 0 24px;position:relative}
+.lamp{position:absolute;left:-40px;top:-30px;width:190px;height:150px;pointer-events:none}
+.lamp i{position:absolute;inset:0 0 auto;height:110px;border-radius:0 0 90px 90px/0 0 40px 40px;transform:rotate(-18deg);
+  background:linear-gradient(160deg,#3b3a36,#141311);box-shadow:inset 0 -10px 20px #0008}
+.lamp b{position:absolute;left:30px;top:92px;width:150px;height:34px;border-radius:50%;transform:rotate(-18deg);
+  background:radial-gradient(#fff6dc,#ffd98a 45%,#ffb45200 72%);filter:blur(2px)}
+.scene{container-type:inline-size;width:min(84vw,600px,66vh);position:relative;margin-top:2cqw}
+.monitor{position:relative;padding:6cqw 7cqw 0;border-radius:4cqw 4cqw 3cqw 3cqw;
+  background:linear-gradient(170deg,#f3ecdc,var(--beige1) 30%,var(--beige2));
+  box-shadow:inset 0 .6cqw 0 #fffaf0,inset 0 -1cqw 2cqw #0002,0 4cqw 8cqw #000c,-6cqw -4cqw 14cqw #ffc06a22}
+.bezel{padding:2.2cqw;border-radius:3cqw;background:linear-gradient(#cdc2a9,#ded4bf);box-shadow:inset 0 .8cqw 1.6cqw #0005}
+.screen{position:relative;min-height:62cqw;border-radius:4.5cqw/5.5cqw;overflow:hidden;
+  background:radial-gradient(120% 100% at 50% 45%,#2a1f1a,#120d0b 60%,#070505);
+  box-shadow:inset 0 0 5cqw #000,0 0 6cqw #ff5a3c22;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5cqw 14cqw 6cqw}
+.screen::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(#ffffff08 0 1px,transparent 1px 3px)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(80% 50% at 25% 10%,#ffffff12,transparent 60%),radial-gradient(130% 110% at 50% 50%,transparent 60%,#000a)}
+.screen>*{position:relative;z-index:1}
+.mono{font-family:VT323,monospace;letter-spacing:.02em}
+.date{font-size:max(13px,3.4cqw);color:#c9b49a;margin:0}
+h1.logo{font:italic 900 13cqw/1.05 Fraunces,Georgia,serif;margin:1.5cqw 0 2.5cqw;padding:0 2cqw;
+  background:linear-gradient(95deg,#ffb347,var(--red) 55%,#ff5c8a);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 1.6cqw #ff4a3d99)}
+.route{display:grid;gap:.4cqw;margin-bottom:3.6cqw}
+.route .lbl{font-size:max(13px,3.2cqw);color:#9d8a74;text-transform:lowercase}
+.route b{font:700 5.6cqw/1.12 Inter,sans-serif;color:#fff;text-wrap:balance;text-shadow:0 0 1.5cqw #ffffff55}
+.route b.end{color:var(--gold);text-shadow:0 0 1.5cqw #ffc94a88}
+#playDaily{font-family:VT323,monospace;font-size:max(18px,4.4cqw);color:var(--gold);background:#ffc94a14;
+  border:2px solid var(--gold);border-radius:1.4cqw;min-height:44px;padding:.6cqw 3.4cqw;box-shadow:0 0 2.4cqw #ffc94a44}
+#playDaily:hover{background:#ffc94a2a}
+#playDaily::after{content:"_";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.chin{height:12cqw;display:flex;align-items:center;justify-content:space-between;padding:0 3cqw}
+.chin .brand{font:italic 900 4cqw Fraunces,serif;color:#b9ad94;text-shadow:0 1px 0 #fff8,0 -1px 0 #0002}
+.vents{width:22cqw;height:4cqw;background:repeating-linear-gradient(90deg,#8f846e 0 .6cqw,transparent .6cqw 1.6cqw);border-radius:.6cqw;opacity:.6}
+.power{display:flex;align-items:center;gap:1.6cqw}
+.power i{width:1.4cqw;height:1.4cqw;border-radius:50%;background:#58ff7a;box-shadow:0 0 1.4cqw #58ff7a}
+.power b{width:4.4cqw;height:4.4cqw;border-radius:50%;background:linear-gradient(#e7dfcd,#bfb39a);box-shadow:inset 0 -.4cqw .6cqw #0003,0 .3cqw 0 #fff8}
+.stand{width:34cqw;height:7cqw;margin:0 auto;background:linear-gradient(#bdb197,#d8ceb8);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.base{width:52cqw;height:3cqw;margin:0 auto;border-radius:1.5cqw 1.5cqw .6cqw .6cqw;background:linear-gradient(#e1d8c4,#b3a78e);box-shadow:0 2cqw 3cqw #000b}
+.kb{width:100cqw;margin:2.6cqw 0 0;padding:2.2cqw;border-radius:2cqw;display:grid;gap:.9cqw;
+  background:linear-gradient(#e6decd,#c4b9a1);box-shadow:inset 0 .5cqw 0 #fff8,0 3cqw 4cqw #000c;
+  transform:perspective(70cqw) rotateX(34deg);transform-origin:top}
+.kr{display:flex;gap:.9cqw}
+.kr span{flex:1;height:4.6cqw;border-radius:.7cqw;background:linear-gradient(#f6f0e4,#d9cfba);box-shadow:0 .55cqw 0 var(--beige3)}
+.kr .w2{flex:1.8}.kr .w8{flex:7}
+.kr .led{flex:.4;box-shadow:none;background:none;display:grid;place-items:center}
+.kr .led::before{content:"";width:1cqw;height:1cqw;border-radius:50%;background:#58ff7a;box-shadow:0 0 1.2cqw #58ff7a}
+.paper{position:absolute;background:#ece6da;box-shadow:0 1cqw 2cqw #0008}
+.note{position:absolute;z-index:3;width:22cqw;aspect-ratio:1;padding:1.6cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;font:max(12px,3.9cqw)/1.05 "Permanent Marker",cursive;color:#1b1713;transform:rotate(var(--r));
+  box-shadow:0 1.2cqw 2.2cqw #0008,inset 0 -1cqw 1.6cqw #0000000d}
+.note::before{content:"";position:absolute;top:-1.4cqw;width:9cqw;height:3cqw;background:#ffffff55;transform:rotate(calc(var(--r)*-1.5))}
+.note b{display:block;font-size:9cqw;line-height:1}
+.y{background:#f6e35d}.m{background:#a9dcc0}.t{background:#79c6cb}.p{background:#f0418a;color:#fff}
+#n1{left:-6cqw;top:16cqw;--r:-5deg}#n2{left:-4cqw;top:44cqw;--r:3deg}#n3{left:-1cqw;top:74cqw;--r:-7deg}
+#n4{right:-6cqw;top:12cqw;--r:5deg}#n5{right:-5cqw;top:41cqw;--r:-3deg}#n6{right:-2cqw;top:71cqw;--r:6deg}
+.credit{font-size:13px;color:#a8998a;text-align:center;max-width:640px;padding:28px 16px 0;margin:0 auto}
+.credit a{color:inherit}
 
-/* game */
-header{position:sticky;top:0;z-index:5;background:var(--brown);color:#fbf3ea;padding:10px 16px;box-shadow:0 2px 10px #0003}
-.bar{max-width:1240px;margin:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.brand{font-weight:700;font-size:20px;margin-right:auto}
-.brand span{color:var(--gold)}
-.pill{background:#00000033;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;white-space:nowrap}
-.pill b{color:var(--gold);font-size:16px}
-header button{min-height:40px;padding:0 14px;background:#ffffff1f;color:#fff}
-#trail{max-width:1240px;margin:8px auto 0;font-size:13px;color:#e6d4c2;display:flex;flex-wrap:wrap;gap:4px 6px}
-#trail span:not(:last-child)::after{content:"→";margin-left:6px;opacity:.6}
-#trail .goal{color:var(--gold);font-weight:600}
-main{max-width:1000px;margin:auto;padding:20px 16px 80px;position:relative}
-main h1{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}
-#loading{position:fixed;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 70%,transparent);z-index:4}
-.spin{width:48px;height:48px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--gold);animation:s 0.8s linear infinite}
-@keyframes s{to{transform:rotate(1turn)}}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--brown);color:#fff;padding:10px 18px;border-radius:12px;z-index:9;font-weight:600}
-#hints{background:var(--panel);border-radius:14px;padding:14px 18px;margin-bottom:16px}
-#hints p{margin:0 0 6px;font-weight:600}
+/* ---------- game screen ---------- */
+header{position:sticky;top:0;z-index:5;background:#0f0c0aee;backdrop-filter:blur(6px);border-bottom:1px solid #3a2c20;padding:10px 16px}
+.bar{max-width:1040px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .logo-s{font:italic 900 28px/1 Fraunces,serif;margin-right:auto;background:linear-gradient(95deg,#ffb347,var(--red) 55%,#ff5c8a);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{font-family:VT323,monospace;font-size:20px;background:#241b14;border:1px solid #3d2f22;border-radius:8px;padding:4px 12px;color:#c9b49a;white-space:nowrap}
+.pill b{color:var(--gold);font-weight:400}
+#trail{max-width:1040px;margin:8px auto 0;font:18px/1.2 VT323,monospace;color:#c9b49a;display:flex;flex-wrap:wrap;gap:2px 8px}
+#trail span:not(:last-child)::after{content:"→";margin-left:8px;opacity:.6}
+#trail .goal{color:var(--gold)}
+main{max-width:1000px;margin:24px auto;background:#fbf8f2;color:#1d1712;border-radius:6px;box-shadow:0 24px 60px #000c;
+  padding:24px clamp(16px,4vw,48px) 48px;--panel:#f1ebe1;--line:#e2d9cb;--soft:#6b5f55;--link:#2a5db0}
+main h1{font:700 clamp(30px,5vw,44px)/1.1 Inter,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px;letter-spacing:-.02em}
+#hints{background:#79c6cb;color:#13201f;padding:14px 18px;margin-bottom:16px;transform:rotate(-.6deg);box-shadow:0 8px 18px #0003}
+#hints p{margin:0 0 6px;font:18px "Permanent Marker",cursive}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#0008;z-index:4}
+.spin{font:28px VT323,monospace;color:var(--gold);text-shadow:0 0 10px #ffc94a88}
+.spin::after{content:"_";animation:blink 1s steps(1) infinite}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f6e35d;color:#1b1713;padding:10px 18px;z-index:9;font:17px "Permanent Marker",cursive;box-shadow:0 8px 20px #0008}
+.gfoot{font-size:13px;color:#a8998a;text-align:center;padding:0 16px 32px}
+.gfoot a{color:inherit}
 
 /* wikipedia article styling */
 #article{overflow-wrap:anywhere}
@@ -88,7 +132,7 @@ main h1{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;margin:8px 0 16px;b
 #article table{border-collapse:collapse;max-width:100%}
 #article .infobox{float:right;clear:right;width:300px;margin:0 0 16px 20px;font-size:14px;background:var(--panel);border:1px solid var(--line)}
 #article .infobox td,#article .infobox th{padding:4px 8px;vertical-align:top;text-align:left}
-#article .infobox-above,#article .infobox-title{font:700 18px Fredoka,sans-serif;text-align:center!important}
+#article .infobox-above,#article .infobox-title{font-weight:700;font-size:18px;text-align:center!important}
 #article figure,#article .thumb{float:right;clear:right;margin:0 0 16px 20px;max-width:280px;font-size:13px;color:var(--soft)}
 #article figure.mw-halign-left{float:left;margin:0 20px 16px 0}
 #article .wikitable td,#article .wikitable th{border:1px solid var(--line);padding:4px 8px}
@@ -103,75 +147,67 @@ main h1{font:700 clamp(30px,5vw,44px)/1.1 Fredoka,sans-serif;margin:8px 0 16px;b
 #article .wikitable,#article .navbox{display:block;overflow-x:auto}
 @media(max-width:700px){#article .infobox,#article figure,#article .thumb{float:none;width:100%;max-width:100%;margin:0 0 16px}}
 
-/* win / give up */
-#modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:10;padding:16px}
-.box{background:var(--bg);border-radius:20px;max-width:520px;width:100%;padding:28px;text-align:center}
-.box h2{font-size:40px;line-height:1.05;margin:8px 0}
-.box .big{display:flex;justify-content:center;gap:32px;margin:16px 0}
-.box .big b{display:block;font:700 40px Fredoka,sans-serif;color:var(--brown2)}
-.box ol{text-align:left;font-size:14px;max-height:30vh;overflow:auto;background:var(--panel);border-radius:12px;padding:10px 10px 10px 36px}
-footer{font-size:13px;color:var(--soft);text-align:center;padding:24px 16px;border-top:1px solid var(--line)}
-footer a{color:inherit}
-#start footer{color:#d9c2aa;border:0;padding:24px 0 0}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+/* result note */
+#modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:10;padding:16px}
+.box{background:#f6e35d;color:#1b1713;max-width:500px;width:100%;padding:30px 26px 26px;text-align:center;transform:rotate(-1.2deg);box-shadow:0 30px 60px #000c;position:relative}
+.box::before{content:"";position:absolute;top:-14px;left:50%;width:120px;height:30px;margin-left:-60px;background:#ffffff66;transform:rotate(2deg)}
+.box h2{font:clamp(28px,7vw,40px)/1.1 "Permanent Marker",cursive;margin:4px 0 8px}
+.box .big{display:flex;justify-content:center;gap:28px;margin:14px 0}
+.box .big b{display:block;font:44px/1 "Permanent Marker",cursive}
+.box ol{text-align:left;font-size:14px;max-height:30vh;overflow:auto;background:#fffbe0aa;padding:10px 10px 10px 36px;margin:12px 0 18px}
+.box .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media(max-width:600px){.lamp{transform:scale(.7);transform-origin:0 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
 
 <section id="start">
-  <div class="card">
-    <svg viewBox="0 0 200 150" aria-hidden="true">
-      <ellipse cx="100" cy="140" rx="70" ry="8" fill="#0003"/>
-      <path d="M30 128c-8-22 14-34 30-30-6-20 14-36 34-28-2-22 26-34 38-14 4 6 2 14-2 18 22 0 34 22 22 38 18 4 22 24 8 34z" fill="#8a5a33"/>
-      <path d="M48 112c20 6 70 6 96 0M62 88c18 5 50 5 70 0M84 66c10 3 24 3 34 0" stroke="#6e4524" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <circle cx="82" cy="104" r="7" fill="#fff"/><circle cx="118" cy="104" r="7" fill="#fff"/>
-      <circle cx="84" cy="105" r="3.5" fill="#222"/><circle cx="120" cy="105" r="3.5" fill="#222"/>
-      <path d="M88 118q12 10 24 0" stroke="#3b2412" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M146 30l6-14 6 14 14 6-14 6-6 14-6-14-14-6z" fill="#f4b32a"/>
-    </svg>
-    <h1>Road to Feces</h1>
-    <p>Start on a Wikipedia article. Click only links inside the article. Reach <b>Feces</b> in as few clicks as you can.</p>
-
-    <div class="today">
-      <small id="dayLabel">Daily puzzle</small>
-      <b id="startTitle">Loading…</b>
-      <small>to <b style="display:inline;font-size:inherit;color:var(--gold)">Feces</b></small>
-    </div>
-
-    <div class="row">
-      <button class="primary" id="playDaily">Play today's puzzle</button>
-      <button class="ghost" id="playRandom">Practice: random start</button>
-    </div>
-
-    <div class="stats">
-      <div><b id="stPlayed">0</b>days solved</div>
-      <div><b id="stStreak">0</b>day streak</div>
-      <div><b id="stBest">–</b>fewest clicks</div>
-    </div>
-
-    <details>
-      <summary>Challenge a friend from any page</summary>
-      <input id="custom" placeholder="Start article, e.g. Krillin" autocomplete="off">
-      <div class="row" style="justify-content:flex-start">
-        <button class="primary" id="playCustom">Play it</button>
-        <button class="ghost" id="copyLink">Copy challenge link</button>
+  <div class="lamp" aria-hidden="true"><i></i><b></b></div>
+  <div class="scene">
+    <div class="monitor">
+      <div class="bezel">
+        <div class="screen">
+          <p class="date mono" id="dayLabel">Daily puzzle</p>
+          <h1 class="logo">Poopki</h1>
+          <div class="route">
+            <span class="lbl mono">from</span>
+            <b id="startTitle">Loading…</b>
+            <span class="lbl mono">to</span>
+            <b class="end">Feces</b>
+          </div>
+          <button id="playDaily">Play today's puzzle</button>
+        </div>
       </div>
-      <p id="shareLink"></p>
-    </details>
+      <div class="chin">
+        <span class="vents"></span>
+        <span class="brand">poopki</span>
+        <span class="power"><i></i><b></b></span>
+      </div>
+    </div>
+    <div class="stand"></div>
+    <div class="base"></div>
+    <div class="kb" id="kb" aria-hidden="true"></div>
 
-    <footer>Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. This game isn't affiliated with or endorsed by the Wikimedia Foundation.</footer>
+    <div class="note y" id="n1">Days solved<b id="stPlayed">0</b></div>
+    <div class="note m" id="n2">Streak<b id="stStreak">0</b></div>
+    <div class="note y" id="n3">Best<b id="stBest">–</b>clicks</div>
+    <div class="note t" id="n4">Only click links in the article</div>
+    <div class="note y" id="n5">Back costs 1 click</div>
+    <div class="note p" id="n6">Stuck? Hit Hint</div>
   </div>
+  <p class="credit">Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, available under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Poopki isn't affiliated with or endorsed by the Wikimedia Foundation.</p>
 </section>
 
 <section id="game" class="hidden">
   <header>
     <div class="bar">
-      <div class="brand">Road to <span>Feces</span></div>
-      <div class="pill">Clicks <b id="clicks">0</b></div>
-      <div class="pill">Time <b id="timer">0:00</b></div>
-      <button id="backBtn" title="Go back (counts as a click)">Back</button>
-      <button id="hintBtn">Hint</button>
-      <button id="quitBtn">Give up</button>
+      <div class="logo-s">Poopki</div>
+      <div class="pill">clicks <b id="clicks">0</b></div>
+      <div class="pill">time <b id="timer">0:00</b></div>
+      <button class="key" id="backBtn" title="Go back (costs 1 click)">Back</button>
+      <button class="key" id="hintBtn">Hint</button>
+      <button class="key" id="quitBtn">Give up</button>
     </div>
     <div id="trail"></div>
   </header>
@@ -180,10 +216,10 @@ footer a{color:inherit}
     <h1 id="title"></h1>
     <div id="article"></div>
   </main>
-  <footer id="credit"></footer>
+  <p class="gfoot" id="credit"></p>
 </section>
 
-<div id="loading" class="hidden"><div class="spin"></div></div>
+<div id="loading" class="hidden"><div class="spin">loading</div></div>
 <div id="toast" class="hidden"></div>
 <div id="modal" class="hidden"><div class="box" id="box"></div></div>
 
@@ -191,7 +227,7 @@ footer a{color:inherit}
 {
 const $ = id => document.getElementById(id);
 const API = "https://en.wikipedia.org/w/api.php";
-const HEAD = {"Api-User-Agent": `RoadToFeces/1.0 (${CONTACT})`};
+const HEAD = {"Api-User-Agent": `Poopki/1.0 (${CONTACT})`};
 const NS = /^(file|image|category|help|wikipedia|wp|template|special|portal|user|draft|module|mediawiki|timedtext|book|talk|media|wikt|wiktionary|.+ talk)$/i;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = t => t.replace(/_/g," ").trim().toLowerCase();
@@ -208,12 +244,18 @@ const save = () => { try { localStorage.setItem("rtf", JSON.stringify(store)); }
 
 let game = null, tick = null, dailyStart = null, backlinks = null;
 
+// decorative keyboard
+$("kb").innerHTML = [[14,"",""],[13,"w2",""],[12,"w2","w2"],[0,"",""]].map(([n,a,b], i) => {
+  if (i === 3) return `<div class="kr"><span class="w2"></span><span class="w2"></span><span class="w8"></span><span class="w2"></span><span class="w2"></span><span class="led"></span></div>`;
+  return `<div class="kr">${a ? `<span class="${a}"></span>` : ""}${"<span></span>".repeat(n)}${b ? `<span class="${b}"></span>` : ""}</div>`;
+}).join("");
+
 async function api(params) {
   const u = new URL(API);
   for (const [k,v] of Object.entries({...params, format:"json", formatversion:2, origin:"*"})) u.searchParams.set(k, v);
   let r;
   try { r = await fetch(u, {headers: HEAD}); }
-  catch { r = await fetch(u).catch(() => { throw new Error("Can't reach Wikipedia. Open this page in a normal browser (Chrome, Safari) with internet on."); }); }
+  catch { r = await fetch(u).catch(() => { throw new Error("Can't reach Wikipedia. Open this page in a normal browser with internet on."); }); }
   if (!r.ok) throw new Error("Wikipedia didn't answer (" + r.status + ")");
   const j = await r.json();
   if (j.error) throw new Error(j.error.info || "Article not found");
@@ -231,13 +273,8 @@ async function getDailyStart() {
   return pool[(dayNum % pool.length + pool.length) % pool.length];
 }
 
-async function randomStart() {
-  const j = await api({action:"query", list:"random", rnnamespace:0, rnlimit:5});
-  return j.query.random.map(p => p.title).find(t => !isGoal(t));
-}
-
 function stats() {
-  const solved = Object.entries(store.days).filter(([,v]) => v.won).map(([k]) => k).sort();
+  const solved = Object.entries(store.days).filter(([,v]) => v.won).map(([k]) => k);
   let streak = 0, d = new Date(today + "T00:00:00Z");
   if (!store.days[today]?.won) d.setUTCDate(d.getUTCDate() - 1);
   while (store.days[utcDay(d)]?.won) { streak++; d.setUTCDate(d.getUTCDate() - 1); }
@@ -245,19 +282,18 @@ function stats() {
   $("stPlayed").textContent = solved.length;
   $("stStreak").textContent = streak;
   $("stBest").textContent = isFinite(best) ? best : "–";
+  const t = store.days[today];
+  $("playDaily").textContent = t?.won ? `Solved in ${t.clicks} · play again` : "Play today's puzzle";
 }
 
 function toast(msg) {
   const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 2200);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 2400);
 }
 
 const fmt = s => Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
 const elapsed = () => game ? Math.floor((Date.now() - game.t0) / 1000) : 0;
-
-function cleanHtml(html) {
-  return html.replace(/(["\s,(])\/\/upload\.wikimedia\.org/g, "$1https://upload.wikimedia.org");
-}
+const cleanHtml = html => html.replace(/(["\s,(])\/\/upload\.wikimedia\.org/g, "$1https://upload.wikimedia.org");
 
 async function load(title) {
   $("loading").classList.remove("hidden");
@@ -287,8 +323,8 @@ function render(page) {
   scrollTo(0,0);
 }
 
-async function startGame(title, mode) {
-  game = {mode, start: title, path: [], clicks: 0, hints: 0, t0: Date.now(), done: false};
+async function startGame(title) {
+  game = {start: title, path: [], clicks: 0, hints: 0, t0: Date.now(), done: false};
   $("hints").classList.add("hidden");
   try {
     const page = await load(title);
@@ -316,20 +352,20 @@ async function go(title, isBack) {
 function finish(won) {
   game.done = true; clearInterval(tick);
   const secs = elapsed();
-  const label = game.mode === "daily" ? `Daily #${dayNum}` : game.mode === "custom" ? "Challenge" : "Practice";
-  if (won && game.mode === "daily" && !store.days[today]?.won) {
+  if (won && !store.days[today]?.won) {
     store.days[today] = {won: true, clicks: game.clicks, secs, start: game.start};
     save();
   }
-  const text = `Road to Feces · ${label}\n${game.start} → Feces\n${won ? `${game.clicks} clicks in ${fmt(secs)}` : "Gave up"}${game.hints ? ` (${game.hints} hint${game.hints>1?"s":""})` : ""}\n${location.origin}${location.pathname}${game.mode === "custom" ? "?start=" + encodeURIComponent(game.start) : ""}`;
+  const end = game.path[game.path.length - 1];
+  const text = `Poopki #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} clicks in ${fmt(secs)}` : "Gave up"}${game.hints ? ` (${game.hints} hint${game.hints > 1 ? "s" : ""})` : ""}\n${location.origin}${location.pathname}`;
   $("box").innerHTML = `
-    <h2>${won ? `You made it to ${esc(game.path[game.path.length-1])}!` : "Flushed out"}</h2>
-    <p>${esc(label)} · from <b>${esc(game.start)}</b></p>
+    <h2>${won ? `You made it to ${esc(end)}!` : "Flushed out"}</h2>
+    <p>Poopki #${dayNum} · from <b>${esc(game.start)}</b></p>
     ${won ? `<div class="big"><div><b>${game.clicks}</b>clicks</div><div><b>${fmt(secs)}</b>time</div><div><b>${game.hints}</b>hints</div></div>` : ""}
     <ol>${game.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
     <div class="row">
-      <button class="primary" id="shareBtn">Copy result</button>
-      <button class="ghost" id="homeBtn">Back to menu</button>
+      <button class="key" id="shareBtn">Copy result</button>
+      <button class="key" id="homeBtn">Back to desk</button>
     </div>`;
   $("modal").classList.remove("hidden");
   $("shareBtn").onclick = () => navigator.clipboard.writeText(text).then(() => toast("Result copied"), () => toast("Couldn't copy"));
@@ -339,12 +375,7 @@ function finish(won) {
 function home() {
   $("modal").classList.add("hidden");
   $("game").classList.add("hidden"); $("start").classList.remove("hidden");
-  clearInterval(tick); game = null; stats(); dailyButton();
-}
-
-function dailyButton() {
-  const d = store.days[today];
-  $("playDaily").textContent = d?.won ? `Solved in ${d.clicks} clicks · play again` : "Play today's puzzle";
+  clearInterval(tick); game = null; stats();
 }
 
 async function hint() {
@@ -356,7 +387,7 @@ async function hint() {
     }
     game.hints++;
     const pick = [...backlinks].sort(() => Math.random() - .5).slice(0, 8);
-    $("hints").innerHTML = `<p>These articles link straight to Feces:</p>${pick.map(esc).join(" · ")}`;
+    $("hints").innerHTML = `<p>These pages link straight to Feces:</p>${pick.map(esc).join(" · ")}`;
     $("hints").classList.remove("hidden");
   } catch (e) { toast(e.message); }
 }
@@ -374,22 +405,12 @@ $("article").addEventListener("click", e => {
 $("backBtn").onclick = () => game && game.path.length > 1 ? go(game.path[game.path.length - 2], true) : toast("Nothing to go back to");
 $("hintBtn").onclick = hint;
 $("quitBtn").onclick = () => game && !game.done && finish(false);
-$("playDaily").onclick = () => dailyStart && startGame(dailyStart, "daily");
-$("playRandom").onclick = async () => { try { startGame(await randomStart(), "random"); } catch (e) { toast(e.message); } };
-const customLink = () => `${location.origin}${location.pathname}?start=${encodeURIComponent($("custom").value.trim())}`;
-$("playCustom").onclick = () => $("custom").value.trim() ? startGame($("custom").value.trim(), "custom") : toast("Type an article name first");
-$("copyLink").onclick = () => {
-  if (!$("custom").value.trim()) return toast("Type an article name first");
-  const l = customLink(); $("shareLink").textContent = l;
-  navigator.clipboard.writeText(l).then(() => toast("Link copied"), () => {});
-};
+$("playDaily").onclick = () => dailyStart && startGame(dailyStart);
+addEventListener("keydown", e => { if (e.key === "Enter" && !game && dailyStart && document.activeElement === document.body) startGame(dailyStart); });
 
-stats(); dailyButton();
-$("dayLabel").textContent = `Daily puzzle #${dayNum} · ${new Date(today + "T00:00:00Z").toLocaleDateString(undefined, {timeZone:"UTC", month:"long", day:"numeric", year:"numeric"})}`;
+stats();
+$("dayLabel").textContent = `daily puzzle #${dayNum} · ${new Date(today + "T00:00:00Z").toLocaleDateString(undefined, {timeZone:"UTC", month:"short", day:"numeric", year:"numeric"})}`;
 getDailyStart().then(t => { dailyStart = t; $("startTitle").textContent = t; });
-
-const qs = new URLSearchParams(location.search).get("start");
-if (qs) { $("custom").value = qs; startGame(qs, "custom"); }
 }
 </script>
 </body>
