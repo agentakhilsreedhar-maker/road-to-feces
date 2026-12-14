@@ -37,6 +37,16 @@ const FAMOUS = [
   "Jennifer Lopez","Brad Pitt","Zinedine Zidane","Mike Tyson","Benjamin Franklin","George Washington",
   "Alexander the Great","Thomas Edison","Neymar","Angelina Jolie","Ronaldinho",
 ];
+// Ranks by number of clicks (up to and including "max").
+const RANKS = [
+  {max: 5,        name: "Intergalactic Poop Lord", img: "ranks/rank1.webp"},
+  {max: 15,       name: "The Poopfather",          img: "ranks/rank2.webp"},
+  {max: 25,       name: "Captain Crap",            img: "ranks/rank3.webp"},
+  {max: 35,       name: "Sir Shits-a-Lot",         img: "ranks/rank4.webp"},
+  {max: 50,       name: "The Turdinator",          img: "ranks/rank5.webp"},
+  {max: 60,       name: "Youngling of the Toilet", img: "ranks/rank6.webp"},
+  {max: Infinity, name: "Big Yahu",                img: "ranks/rank7.webp"},
+];
 const TARGET = "Feces";
 const ALSO_WIN = ["Human feces"];        // reaching any of these also wins
 const LAUNCH = "2026-12-13";             // puzzle #1
@@ -367,6 +377,14 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 /* result */
 #modal{position:fixed;inset:0;background:rgba(90,30,40,.45);display:grid;place-items:center;z-index:10;padding:16px}
 .box{max-width:500px;width:100%;border-radius:44px;padding:26px 22px 24px;text-align:center;background:rgba(255,255,255,.2)}
+#modal{overflow-y:auto}
+.box .rank{width:min(66%,260px);margin:-96px auto 4px;background:#f9f4f4;border-radius:30px;padding:6px;
+  box-shadow:0 20px 44px rgba(60,20,15,.4),inset 0 0 0 2px rgba(255,255,255,.9);animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+.box .rank img{display:block;width:100%;height:auto;border-radius:24px}
+.box .rk{margin:4px 0 0;font-size:15px;opacity:.9}
+.box .rk b{font-size:20px;color:#ffe08a}
+@keyframes pop{from{transform:scale(.5) rotate(-8deg);opacity:0}}
+.box{margin-top:96px}
 .box .face{width:120px;margin:-86px auto 0;display:block;filter:drop-shadow(0 14px 18px rgba(64,27,18,.25))}
 .box h2{font:700 clamp(28px,7vw,38px)/1.1 Inter,sans-serif;margin:6px 0}
 .box .big{display:grid;grid-template-columns:1fr;margin:16px 0;border-radius:26px;padding:10px 4px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.4)}
@@ -433,6 +451,7 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
       <button class="gbtn" id="backBtn" title="Go back (costs 1 click)">Back</button>
       <button class="gbtn y" id="hintBtn">Hint</button>
       <button class="gbtn" id="quitBtn">Give up</button>
+      <button class="gbtn" id="soundBtn" aria-pressed="true">Sound on</button>
     </div>
     <div id="trail"></div>
   </header>
@@ -547,8 +566,54 @@ async function startGame(title) {
   } catch (e) { toast(e.message); }
 }
 
+// ---------- flush sounds (made in the browser, no audio files) ----------
+let ac = null, cur = null, soundOn = store.sound !== false;
+function audio() {
+  if (!soundOn) return null;
+  try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
+  if (ac.state === "suspended") ac.resume();
+  return ac;
+}
+function stopFlush() {
+  if (!cur || !ac) return;
+  const t = ac.currentTime;
+  cur.gain.cancelScheduledValues(t); cur.gain.setTargetAtTime(0.0001, t, 0.04);
+  cur = null;
+}
+function flush(sec, vol) {
+  const a = audio(); if (!a) return;
+  stopFlush();
+  const t = a.currentTime + 0.01, sr = a.sampleRate;
+  const buf = a.createBuffer(1, Math.ceil(sr * sec), sr), d = buf.getChannelData(0);
+  let brown = 0;
+  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; brown = (brown + 0.02 * w) / 1.02; d[i] = w * 0.5 + brown * 3.2; }
+  const src = a.createBufferSource(); src.buffer = buf;
+  const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
+  bp.frequency.setValueAtTime(1500, t); bp.frequency.exponentialRampToValueAtTime(320, t + sec);
+  const lfo = a.createOscillator(), lg = a.createGain();
+  lfo.frequency.setValueAtTime(4, t); lfo.frequency.linearRampToValueAtTime(10, t + sec);
+  lg.gain.setValueAtTime(380, t); lg.gain.exponentialRampToValueAtTime(70, t + sec);
+  lfo.connect(lg).connect(bp.frequency);
+  const out = a.createGain();
+  out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(vol, t + 0.07);
+  out.gain.setValueAtTime(vol, t + sec * 0.5); out.gain.exponentialRampToValueAtTime(0.0001, t + sec);
+  src.connect(bp).connect(out).connect(a.destination);
+  src.start(t); src.stop(t + sec); lfo.start(t); lfo.stop(t + sec);
+  for (let i = 0, n = Math.round(sec * 5); i < n; i++) {          // gurgles
+    const s = t + sec * (0.3 + 0.65 * Math.random()), o = a.createOscillator(), g = a.createGain();
+    o.frequency.setValueAtTime(200 + Math.random() * 280, s); o.frequency.exponentialRampToValueAtTime(85, s + 0.12);
+    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol * 0.45, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.14);
+    o.connect(g).connect(out); o.start(s); o.stop(s + 0.16);
+  }
+  cur = out;
+}
+const shortFlush = () => flush(1, 0.5);
+const longFlush = () => flush(3.6, 0.65);
+const rankFor = n => RANKS.find(r => n <= r.max);
+
 async function go(title, isBack) {
   if (!game || game.done) return;
+  shortFlush();
   try {
     const page = await load(title);
     game.clicks++;
@@ -561,15 +626,18 @@ async function go(title, isBack) {
 
 function finish(won) {
   game.done = true; $("toast").classList.add("hidden");
+  const rank = rankFor(game.clicks);
+  if (won) longFlush(); else stopFlush();
   if (won && !store.days[today]?.won) {
     store.days[today] = {won: true, clicks: game.clicks, start: game.start};
     save();
   }
   const end = game.path[game.path.length - 1];
-  const text = `Everyone Poops #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} click${game.clicks === 1 ? "" : "s"}` : "Gave up"}\n${location.origin}${location.pathname}`;
+  const text = `Everyone Poops #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} click${game.clicks === 1 ? "" : "s"} · ${rank.name}` : "Gave up"}\n${location.origin}${location.pathname}`;
   $("box").innerHTML = `
-    <img class="face" src="mascot.webp" alt="">
+    ${won ? `<div class="rank"><img src="${rank.img}" alt="${esc(rank.name)}"></div>` : `<img class="face" src="mascot.webp" alt="">`}
     <h2>${won ? `You made it to ${esc(end)}!` : "Flushed out"}</h2>
+    ${won ? `<p class="rk">Your rank: <b>${esc(rank.name)}</b></p>` : ""}
     <p>Everyone Poops #${dayNum} · from <b>${esc(game.start)}</b></p>
     ${won ? `<div class="big"><div><b>${game.clicks}</b>click${game.clicks === 1 ? "" : "s"}</div></div>` : ""}
     <ol>${game.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
@@ -606,7 +674,10 @@ $("article").addEventListener("click", e => {
 $("backBtn").onclick = () => game && game.path.length > 1 ? go(game.path[game.path.length - 2], true) : toast("Nothing to go back to");
 $("hintBtn").onclick = hint;
 $("quitBtn").onclick = () => game && !game.done && finish(false);
-$("playDaily").onclick = () => dailyStart && startGame(dailyStart);
+$("playDaily").onclick = () => { audio(); dailyStart && startGame(dailyStart); };
+const soundLabel = () => { $("soundBtn").textContent = soundOn ? "Sound on" : "Sound off"; $("soundBtn").setAttribute("aria-pressed", soundOn); };
+$("soundBtn").onclick = () => { soundOn = !soundOn; store.sound = soundOn; save(); if (!soundOn) stopFlush(); soundLabel(); };
+soundLabel();
 addEventListener("keydown", e => { if (e.key === "Enter" && !game && dailyStart && document.activeElement === document.body) startGame(dailyStart); });
 
 stats();
