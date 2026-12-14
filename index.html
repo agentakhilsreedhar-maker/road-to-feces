@@ -317,6 +317,33 @@ h1 {
   .stat-label { font-size: 11px; }
 }
 
+/* COMPACT HOME: everything fits on one screen */
+#start .page-shell { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 12px 0; }
+.game-panel { padding: 22px 26px 20px; }
+#start h1 { font-size: clamp(34px, 6vw, 58px); }
+.instructions { margin-top: 8px; font-size: clamp(14px, 1.6vw, 17px); line-height: 1.45; }
+.daily-label { margin: 12px 0 10px; font-size: 14px; }
+.route-box { min-height: 96px; padding: 14px; }
+.route-name { font-size: clamp(19px, 2.6vw, 30px); }
+.destination-mark { font-size: .8em; }
+.mascot-stage { min-height: 0; margin: 6px auto 0; }
+.mascot-stage::before { bottom: 0; height: 36px; }
+.mascot { width: auto; height: min(210px, 24vh); max-height: none; }
+.actions { margin: 6px auto 2px; }
+.button { min-height: 56px; }
+.credit { margin-top: 10px; }
+@media (max-width: 680px) {
+  .game-panel { padding: 20px 14px 16px; }
+  .instructions br { display: none; }
+  .route-card { grid-template-columns: minmax(0,1fr) 26px minmax(0,1fr); gap: 6px; }
+  .route-arrow { transform: none; font-size: 26px; }
+  .route-box { min-height: 86px; padding: 12px 8px; border-radius: 22px; }
+  .route-kicker { font-size: 10px; letter-spacing: .08em; margin-bottom: 4px; }
+  .route-name { font-size: 19px; }
+  .mascot { height: min(180px, 23vh); }
+  .button { min-height: 54px; }
+}
+
 .credit{font-size:13px;color:rgba(255,248,241,.85);text-align:center;margin:18px auto 0;max-width:600px}
 .credit a{color:inherit}
 :root{--brown:#4a230e}
@@ -378,13 +405,12 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 #modal{position:fixed;inset:0;background:rgba(90,30,40,.45);display:grid;place-items:center;z-index:10;padding:16px}
 .box{max-width:500px;width:100%;border-radius:44px;padding:26px 22px 24px;text-align:center;background:rgba(255,255,255,.2)}
 #modal{overflow-y:auto}
-.box .rank{width:min(66%,260px);margin:-96px auto 4px;background:#f9f4f4;border-radius:30px;padding:6px;
-  box-shadow:0 20px 44px rgba(60,20,15,.4),inset 0 0 0 2px rgba(255,255,255,.9);animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
-.box .rank img{display:block;width:100%;height:auto;border-radius:24px}
+.box .rank{width:min(70%,270px);margin:-110px auto 4px;animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+.box .rank img{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 22px rgba(50,15,12,.45))}
 .box .rk{margin:4px 0 0;font-size:15px;opacity:.9}
 .box .rk b{font-size:20px;color:#ffe08a}
 @keyframes pop{from{transform:scale(.5) rotate(-8deg);opacity:0}}
-.box{margin-top:96px}
+.box{margin-top:110px}
 .box .face{width:120px;margin:-86px auto 0;display:block;filter:drop-shadow(0 14px 18px rgba(64,27,18,.25))}
 .box h2{font:700 clamp(28px,7vw,38px)/1.1 Inter,sans-serif;margin:6px 0}
 .box .big{display:grid;grid-template-columns:1fr;margin:16px 0;border-radius:26px;padding:10px 4px;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.4)}
@@ -432,11 +458,6 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
         <button class="button button-primary" id="playDaily" type="button">Play today's puzzle</button>
       </section>
 
-      <section class="stats" aria-label="Your statistics">
-        <div class="stat"><span class="stat-value" id="stPlayed">0</span><span class="stat-label">days solved</span></div>
-        <div class="stat"><span class="stat-value" id="stStreak">0</span><span class="stat-label">day streak</span></div>
-        <div class="stat"><span class="stat-value" id="stBest">—</span><span class="stat-label">fewest clicks</span></div>
-      </section>
     </div>
   </main>
   <p class="credit">Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Everyone Poops isn't affiliated with or endorsed by the Wikimedia Foundation.</p>
@@ -512,11 +533,8 @@ function stats() {
   if (!store.days[today]?.won) d.setUTCDate(d.getUTCDate() - 1);
   while (store.days[utcDay(d)]?.won) { streak++; d.setUTCDate(d.getUTCDate() - 1); }
   const best = Math.min(...solved.map(k => store.days[k].clicks));
-  $("stPlayed").textContent = solved.length;
-  $("stStreak").textContent = streak;
-  $("stBest").textContent = isFinite(best) ? best : "—";
   const t = store.days[today];
-  $("playDaily").textContent = t?.won ? `Solved in ${t.clicks} · play again` : "Play today's puzzle";
+  $("playDaily").textContent = t?.won ? `Solved in ${t.clicks} clicks · play again` : "Play today's puzzle";
 }
 
 function toast(msg) {
