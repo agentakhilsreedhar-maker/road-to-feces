@@ -3,23 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Poopki</title>
-<meta name="description" content="Poopki: a daily race through Wikipedia articles. Everyone starts on the same page and has to click their way to Feces.">
+<title>Everyone Poops</title>
+<meta name="description" content="Everyone Poops: a daily race through Wikipedia. Everyone starts on the same famous person and has to click their way to Feces.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script>
 /* ============================================================
    EDIT THIS PART: pick the start article for each day (UTC date).
-   Days you leave out use Wikipedia's "Today's featured article".
+   Days you leave out use the FAMOUS list below.
    ============================================================ */
 const SCHEDULE = {
   "2026-12-13": "Benjamin Netanyahu",
-  "2026-12-14": "Eiffel Tower",
-  "2026-12-15": "Saturn",
-  "2026-12-16": "Mozart",
-  "2026-12-17": "Volcano",
+  // add a date here to pick that day's person yourself, e.g.
+  // "2026-12-25": "Mariah Carey",
 };
+// Days not in SCHEDULE go through this list in order, one per day.
+const FAMOUS = [
+  "Taylor Swift","Albert Einstein","Cristiano Ronaldo","Barack Obama","Elizabeth II","Lionel Messi","Michael Jackson",
+  "Leonardo da Vinci","Elon Musk","Beyoncé","Napoleon","William Shakespeare","Oprah Winfrey","Isaac Newton",
+  "Marilyn Monroe","Mahatma Gandhi","Kim Kardashian","Abraham Lincoln","Shah Rukh Khan","Elvis Presley","Cleopatra",
+  "Michael Jordan","Frida Kahlo","Bill Gates","Rihanna","Winston Churchill","Pablo Picasso","Lady Gaga","Steve Jobs",
+  "Nelson Mandela","Serena Williams","Wolfgang Amadeus Mozart","Dwayne Johnson","Marie Curie","Mark Zuckerberg",
+  "Julius Caesar","Usain Bolt","Charlie Chaplin","Ariana Grande","Martin Luther King Jr.","Tom Cruise",
+  "Vincent van Gogh","Genghis Khan","Muhammad Ali","Diana, Princess of Wales","Justin Bieber","Charles Darwin",
+  "Sachin Tendulkar","Bob Marley","Jeff Bezos","Adele","Nikola Tesla","Keanu Reeves","Queen Victoria","LeBron James",
+  "Walt Disney","Snoop Dogg","Galileo Galilei","Jackie Chan","Freddie Mercury","Donald Trump","Ludwig van Beethoven",
+  "Bruce Lee","Lata Mangeshkar","Stephen Hawking","Leonardo DiCaprio","Mother Teresa","Roger Federer","Amitabh Bachchan",
+  "Billie Eilish","Pelé","Joe Biden","Arnold Schwarzenegger","Ed Sheeran","Coco Chanel","MrBeast","Will Smith",
+  "Kylian Mbappé","Salvador Dalí","Gordon Ramsay","Neil Armstrong","Shakira","Vladimir Putin","Tiger Woods",
+  "Emma Watson","J. K. Rowling","Virat Kohli","Bad Bunny","Morgan Freeman","Kobe Bryant","Audrey Hepburn",
+  "Jimi Hendrix","Paul McCartney","John Lennon","Madonna","Rafael Nadal","Narendra Modi","Greta Thunberg",
+  "Jennifer Lopez","Brad Pitt","Zinedine Zidane","Mike Tyson","Benjamin Franklin","George Washington",
+  "Alexander the Great","Thomas Edison","Neymar","Angelina Jolie","Ronaldinho",
+];
 const TARGET = "Feces";
 const ALSO_WIN = ["Human feces"];        // reaching any of these also wins
 const LAUNCH = "2026-12-13";             // puzzle #1
@@ -310,7 +327,7 @@ header{position:sticky;top:0;z-index:5;padding:10px 12px}
 #trail .goal{color:#ffe08a;font-weight:800}
 #game main{max-width:1000px;margin:8px auto 24px;background:rgba(255,252,249,.96);color:#24130d;border-radius:32px;box-shadow:0 30px 70px rgba(80,20,30,.35);
   padding:24px clamp(16px,4vw,48px) 48px;font-weight:500;--panel:#f7efe9;--line:#eadbd2;--soft:#7a6259;--link:#2a5db0}
-#game main h1{font:900 clamp(30px,5vw,44px)/1.1 Inter,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
+#game main h1{color:#24130d;text-shadow:none;letter-spacing:-.02em;font:900 clamp(30px,5vw,44px)/1.1 Inter,sans-serif;margin:8px 0 16px;border-bottom:1px solid var(--line);padding-bottom:12px}
 #hints{background:linear-gradient(#fff1c4,#ffe08a);border-radius:20px;padding:14px 18px;margin-bottom:16px}
 #hints p{margin:0 0 6px;font-weight:800}
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:rgba(120,50,60,.25);z-index:4}
@@ -366,9 +383,9 @@ header{position:sticky;top:0;z-index:5;padding:10px 12px}
     <div class="panel-content">
 
       <section class="hero">
-        <h1>Poopki</h1>
+        <h1>Everyone Poops</h1>
         <p class="instructions">
-          Start on a Wikipedia article. Click only links inside the article.<br>
+          Start on a famous person's Wikipedia page. Click only links inside the article.<br>
           Reach <strong>Feces</strong> in as few clicks as you can.
         </p>
       </section>
@@ -377,7 +394,7 @@ header{position:sticky;top:0;z-index:5;padding:10px 12px}
 
       <section class="route-card" aria-label="Today's route">
         <div class="route-box start">
-          <span class="route-kicker">Start here</span>
+          <span class="route-kicker">Today's famous person</span>
           <span class="route-name" id="startTitle">Loading…</span>
         </div>
         <div class="route-arrow" aria-hidden="true">→</div>
@@ -402,14 +419,14 @@ header{position:sticky;top:0;z-index:5;padding:10px 12px}
       </section>
     </div>
   </main>
-  <p class="credit">Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Poopki isn't affiliated with or endorsed by the Wikimedia Foundation.</p>
+  <p class="credit">Article text from <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Everyone Poops isn't affiliated with or endorsed by the Wikimedia Foundation.</p>
 </div>
 </section>
 
 <section id="game" class="hidden">
   <header>
     <div class="hbar glass">
-      <div class="logo-s">Poopki</div>
+      <div class="logo-s">Everyone Poops</div>
       <div class="chip">clicks <b id="clicks">0</b></div>
       <div class="chip">time <b id="timer">0:00</b></div>
       <button class="gbtn" id="backBtn" title="Go back (costs 1 click)">Back</button>
@@ -434,7 +451,7 @@ header{position:sticky;top:0;z-index:5;padding:10px 12px}
 {
 const $ = id => document.getElementById(id);
 const API = "https://en.wikipedia.org/w/api.php";
-const HEAD = {"Api-User-Agent": `Poopki/1.0 (${CONTACT})`};
+const HEAD = {"Api-User-Agent": `EveryonePoops/1.0 (${CONTACT})`};
 const NS = /^(file|image|category|help|wikipedia|wp|template|special|portal|user|draft|module|mediawiki|timedtext|book|talk|media|wikt|wiktionary|.+ talk)$/i;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = t => t.replace(/_/g," ").trim().toLowerCase();
@@ -463,15 +480,10 @@ async function api(params) {
   return j;
 }
 
-async function getDailyStart() {
+function getDailyStart() {
   if (SCHEDULE[today]) return SCHEDULE[today];
-  try {
-    const r = await fetch(`https://en.wikipedia.org/api/rest_v1/feed/featured/${today.replace(/-/g,"/")}`, {headers: HEAD});
-    const j = await r.json();
-    if (j.tfa?.titles?.normalized) return j.tfa.titles.normalized;
-  } catch {}
-  const pool = ["Banana","Moon","Octopus","Great Wall of China","Pizza","Volcano","Jupiter","Penguin","Leonardo da Vinci","Chess"];
-  return pool[(dayNum % pool.length + pool.length) % pool.length];
+  const i = ((dayNum - 2) % FAMOUS.length + FAMOUS.length) % FAMOUS.length;
+  return FAMOUS[i];
 }
 
 function stats() {
@@ -558,11 +570,11 @@ function finish(won) {
     save();
   }
   const end = game.path[game.path.length - 1];
-  const text = `Poopki #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} clicks in ${fmt(secs)}` : "Gave up"}${game.hints ? ` (${game.hints} hint${game.hints > 1 ? "s" : ""})` : ""}\n${location.origin}${location.pathname}`;
+  const text = `Everyone Poops #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} clicks in ${fmt(secs)}` : "Gave up"}${game.hints ? ` (${game.hints} hint${game.hints > 1 ? "s" : ""})` : ""}\n${location.origin}${location.pathname}`;
   $("box").innerHTML = `
     <img class="face" src="mascot.webp" alt="">
     <h2>${won ? `You made it to ${esc(end)}!` : "Flushed out"}</h2>
-    <p>Poopki #${dayNum} · from <b>${esc(game.start)}</b></p>
+    <p>Everyone Poops #${dayNum} · from <b>${esc(game.start)}</b></p>
     ${won ? `<div class="big"><div><b>${game.clicks}</b>clicks</div><div><b>${fmt(secs)}</b>time</div><div><b>${game.hints}</b>hints</div></div>` : ""}
     <ol>${game.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
     <div class="row">
@@ -612,7 +624,7 @@ addEventListener("keydown", e => { if (e.key === "Enter" && !game && dailyStart 
 
 stats();
 $("dayLabel").textContent = `Daily puzzle #${dayNum} · ${new Date(today + "T00:00:00Z").toLocaleDateString(undefined, {timeZone:"UTC", month:"long", day:"numeric", year:"numeric"})}`;
-getDailyStart().then(t => { dailyStart = t; $("startTitle").textContent = t; });
+dailyStart = getDailyStart(); $("startTitle").textContent = dailyStart;
 }
 </script>
 </body>
