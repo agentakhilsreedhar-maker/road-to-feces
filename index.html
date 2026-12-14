@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Everyone Poops</title>
 <meta name="description" content="Everyone Poops: a daily race through Wikipedia. Everyone starts on the same famous person and has to click their way to Feces.">
+<link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -50,7 +51,6 @@ const RANKS = [
 const TARGET = "Feces";
 const ALSO_WIN = ["Human feces"];        // reaching any of these also wins
 const LAUNCH = "2026-12-13";             // puzzle #1
-const CONTACT = "your-email@example.com"; // Wikimedia asks apps to give a contact
 </script>
 <style>
 /* =========================================================
@@ -492,7 +492,6 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 {
 const $ = id => document.getElementById(id);
 const API = "https://en.wikipedia.org/w/api.php";
-const HEAD = {"Api-User-Agent": `EveryonePoops/1.0 (${CONTACT})`};
 const NS = /^(file|image|category|help|wikipedia|wp|template|special|portal|user|draft|module|mediawiki|timedtext|book|talk|media|wikt|wiktionary|.+ talk)$/i;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm = t => t.replace(/_/g," ").trim().toLowerCase();
@@ -512,9 +511,7 @@ let game = null, dailyStart = null;
 async function api(params) {
   const u = new URL(API);
   for (const [k,v] of Object.entries({...params, format:"json", formatversion:2, origin:"*"})) u.searchParams.set(k, v);
-  let r;
-  try { r = await fetch(u, {headers: HEAD}); }
-  catch { r = await fetch(u).catch(() => { throw new Error("Can't reach Wikipedia. Open this page in a normal browser with internet on."); }); }
+  const r = await fetch(u).catch(() => { throw new Error("Can't reach Wikipedia. Open this page in a normal browser with internet on."); });
   if (!r.ok) throw new Error("Wikipedia didn't answer (" + r.status + ")");
   const j = await r.json();
   if (j.error) throw new Error(j.error.info || "Article not found");
@@ -544,13 +541,36 @@ function toast(msg) {
 
 const cleanHtml = html => html.replace(/(["\s,(])\/\/upload\.wikimedia\.org/g, "$1https://upload.wikimedia.org");
 
-async function load(title) {
-  $("loading").classList.remove("hidden");
-  try {
-    const j = await api({action:"parse", page:title, prop:"text", redirects:1, disableeditsection:1, disablelimitreport:1});
-    return {title: j.parse.title, html: cleanHtml(j.parse.text)};
-  } finally { $("loading").classList.add("hidden"); }
+// Pages are fetched once and kept, so prefetching (today's start page, a link
+// you are about to tap) makes the next page appear straight away.
+const pages = new Map();
+function fetchPage(title) {
+  const k = norm(title);
+  if (!pages.has(k)) {
+    const p = api({action:"parse", page:title, prop:"text", redirects:1, disableeditsection:1, disablelimitreport:1, disabletoc:1})
+      .then(j => ({title: j.parse.title, html: cleanHtml(j.parse.text)}));
+    p.catch(() => pages.delete(k));
+    pages.set(k, p);
+    if (pages.size > 40) pages.delete(pages.keys().next().value);
+  }
+  return pages.get(k);
 }
+async function load(title) {
+  const t = setTimeout(() => $("loading").classList.remove("hidden"), 120);
+  try { return await fetchPage(title); }
+  finally { clearTimeout(t); $("loading").classList.add("hidden"); }
+}
+const linkTitle = a => {
+  const m = !a.classList.contains("dead") && (a.getAttribute("href") || "").match(/^\/wiki\/([^?#]+)/);
+  return m ? decodeURIComponent(m[1]).replace(/_/g," ") : null;
+};
+let hoverT;
+$("article").addEventListener("pointerdown", e => { const a = e.target.closest("a"), t = a && linkTitle(a); if (t) fetchPage(t); });
+$("article").addEventListener("pointerover", e => {
+  clearTimeout(hoverT);
+  const a = e.target.closest("a"), t = a && linkTitle(a);
+  if (t && e.pointerType === "mouse") hoverT = setTimeout(() => fetchPage(t), 150);
+});
 
 function render(page) {
   $("title").textContent = page.title;
@@ -709,6 +729,7 @@ addEventListener("keydown", e => { if (e.key === "Enter" && !game && dailyStart 
 stats();
 $("dayLabel").textContent = `Daily puzzle #${dayNum} · ${new Date(today + "T00:00:00Z").toLocaleDateString(undefined, {timeZone:"UTC", month:"long", day:"numeric", year:"numeric"})}`;
 dailyStart = getDailyStart(); $("startTitle").textContent = dailyStart;
+fetchPage(dailyStart).catch(() => {});   // start downloading while the home screen shows
 }
 </script>
 </body>
