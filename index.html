@@ -387,6 +387,12 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 #article .infobox{float:right;clear:right;width:300px;margin:0 0 16px 20px;font-size:14px;background:var(--panel);border:1px solid var(--line)}
 #article .infobox td,#article .infobox th{padding:4px 8px;vertical-align:top;text-align:left}
 #article .infobox-above,#article .infobox-title{font-weight:700;font-size:18px;text-align:center!important}
+#article .picbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;margin:4px 0;border-radius:999px;
+  border:1.5px dashed #d7b9a8;background:#fbf1ea;color:#7a4a35;font:700 13px Inter,sans-serif;cursor:pointer}
+#article .picbtn::before{content:"";width:14px;height:11px;border:2px solid currentColor;border-radius:3px;
+  background:linear-gradient(135deg,transparent 55%,currentColor 55% 70%,transparent 70%)}
+#article .picbtn:hover{background:#f6e3d7}
+#article img.shown{display:block;margin:4px auto;border-radius:8px}
 #article figure,#article .thumb{float:right;clear:right;margin:0 0 16px 20px;max-width:280px;font-size:13px;color:var(--soft)}
 #article figure.mw-halign-left{float:left;margin:0 20px 16px 0}
 #article .wikitable td,#article .wikitable th{border:1px solid var(--line);padding:4px 8px}
@@ -539,7 +545,15 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add("hidden"), 2400);
 }
 
-const cleanHtml = html => html.replace(/(["\s,(])\/\/upload\.wikimedia\.org/g, "$1https://upload.wikimedia.org");
+// Pictures are not downloaded up front: src/srcset are parked in data- attributes
+// and each picture becomes a "Show picture" button (tiny icons still load).
+const cleanHtml = html => html
+  .replace(/(["\s,(])\/\/upload\.wikimedia\.org/g, "$1https://upload.wikimedia.org")
+  .replace(/<img\b[^>]*>/gi, tag => tag.replace(/\s(src|srcset)=/gi, " data-$1="));
+const showImg = img => {
+  if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+  if (img.dataset.src) img.src = img.dataset.src;
+};
 
 // Pages are fetched once and kept, so prefetching (today's start page, a link
 // you are about to tap) makes the next page appear straight away.
@@ -583,7 +597,15 @@ function render(page) {
     const t = m && decodeURIComponent(m[1]);
     if (!t || (t.includes(":") && NS.test(t.split(":")[0]))) l.classList.add("dead");
   }
-  for (const img of a.querySelectorAll("img")) img.loading = "lazy";
+  for (const img of a.querySelectorAll("img")) {
+    const w = +img.getAttribute("width") || 0, h = +img.getAttribute("height") || 0;
+    if (w && w <= 60 && h <= 60) { img.loading = "lazy"; showImg(img); continue; }
+    const host = img.closest("a") && a.contains(img.closest("a")) ? img.closest("a") : img;
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "picbtn"; btn.textContent = "Show picture";
+    btn.onclick = e => { e.stopPropagation(); showImg(img); img.classList.add("shown"); btn.replaceWith(img); };
+    host.replaceWith(btn);
+  }
   const url = "https://en.wikipedia.org/wiki/" + encodeURIComponent(page.title.replace(/ /g,"_"));
   $("credit").innerHTML = `Text of “<a href="${url}" target="_blank" rel="noopener">${esc(page.title)}</a>” from Wikipedia, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Not affiliated with the Wikimedia Foundation.`;
   $("trail").innerHTML = game.path.map(p => `<span>${esc(p)}</span>`).join("") +
