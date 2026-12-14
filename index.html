@@ -580,35 +580,43 @@ function stopFlush() {
   cur.gain.cancelScheduledValues(t); cur.gain.setTargetAtTime(0.0001, t, 0.04);
   cur = null;
 }
+// Rushing water: soft fade-in, hiss that swells then drains, swirl, rising bubbles.
+function makeFlush(a, t, sec, vol) {
+  const sr = a.sampleRate, buf = a.createBuffer(2, Math.ceil(sr * sec), sr);
+  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const src = a.createBufferSource(); src.buffer = buf;
+  const hp = a.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 380;
+  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.7;
+  lp.frequency.setValueAtTime(900, t);
+  lp.frequency.exponentialRampToValueAtTime(3400, t + sec * 0.3);
+  lp.frequency.exponentialRampToValueAtTime(650, t + sec);
+  const swirl = a.createGain(); swirl.gain.value = 0.8;
+  const lfo = a.createOscillator(), depth = a.createGain();
+  lfo.frequency.setValueAtTime(3, t); lfo.frequency.linearRampToValueAtTime(8, t + sec); depth.gain.value = 0.22;
+  lfo.connect(depth).connect(swirl.gain);
+  const out = a.createGain(), rise = Math.min(0.35, sec * 0.18);
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.linearRampToValueAtTime(vol, t + rise);
+  out.gain.setValueAtTime(vol, t + sec * 0.45);
+  out.gain.linearRampToValueAtTime(0, t + sec);
+  src.connect(hp).connect(lp).connect(swirl).connect(out).connect(a.destination);
+  src.start(t); src.stop(t + sec); lfo.start(t); lfo.stop(t + sec);
+  for (let i = 0, n = Math.round(sec * 26); i < n; i++) {           // bubbles
+    const s = t + rise * 0.5 + (sec - rise) * 0.9 * Math.random(), len = 0.03 + Math.random() * 0.05;
+    const o = a.createOscillator(), g = a.createGain(), f = 450 + Math.random() * 900;
+    o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f * 1.9, s + len);
+    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol * 0.09, s + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, s + len);
+    o.connect(g).connect(out); o.start(s); o.stop(s + len + 0.01);
+  }
+  return out;
+}
 function flush(sec, vol) {
   const a = audio(); if (!a) return;
   stopFlush();
-  const t = a.currentTime + 0.01, sr = a.sampleRate;
-  const buf = a.createBuffer(1, Math.ceil(sr * sec), sr), d = buf.getChannelData(0);
-  let brown = 0;
-  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; brown = (brown + 0.02 * w) / 1.02; d[i] = w * 0.5 + brown * 3.2; }
-  const src = a.createBufferSource(); src.buffer = buf;
-  const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
-  bp.frequency.setValueAtTime(1500, t); bp.frequency.exponentialRampToValueAtTime(320, t + sec);
-  const lfo = a.createOscillator(), lg = a.createGain();
-  lfo.frequency.setValueAtTime(4, t); lfo.frequency.linearRampToValueAtTime(10, t + sec);
-  lg.gain.setValueAtTime(380, t); lg.gain.exponentialRampToValueAtTime(70, t + sec);
-  lfo.connect(lg).connect(bp.frequency);
-  const out = a.createGain();
-  out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(vol, t + 0.07);
-  out.gain.setValueAtTime(vol, t + sec * 0.5); out.gain.exponentialRampToValueAtTime(0.0001, t + sec);
-  src.connect(bp).connect(out).connect(a.destination);
-  src.start(t); src.stop(t + sec); lfo.start(t); lfo.stop(t + sec);
-  for (let i = 0, n = Math.round(sec * 5); i < n; i++) {          // gurgles
-    const s = t + sec * (0.3 + 0.65 * Math.random()), o = a.createOscillator(), g = a.createGain();
-    o.frequency.setValueAtTime(200 + Math.random() * 280, s); o.frequency.exponentialRampToValueAtTime(85, s + 0.12);
-    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol * 0.45, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.14);
-    o.connect(g).connect(out); o.start(s); o.stop(s + 0.16);
-  }
-  cur = out;
+  cur = makeFlush(a, a.currentTime + 0.01, sec, vol);
 }
-const shortFlush = () => flush(1, 0.5);
-const longFlush = () => flush(3.6, 0.65);
+const shortFlush = () => flush(1, 0.45);
+const longFlush = () => flush(3.8, 0.55);
 const rankFor = n => RANKS.find(r => n <= r.max);
 
 async function go(title, isBack) {
