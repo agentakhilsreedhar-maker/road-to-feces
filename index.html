@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Manrope:wght@300&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Manrope:wght@300;400&display=swap" rel="stylesheet">
 <script>
 /* ============================================================
    EDIT THIS PART: pick the start article for each day (UTC date).
@@ -47,6 +47,15 @@ const RANKS = [
   {max: 6,        name: "The Turdinator",          img: "ranks/rank5.webp"},
   {max: 7,        name: "Youngling of the Toilet", img: "ranks/rank6.webp"},
   {max: Infinity, name: "Big Yahu",                img: "ranks/rank7.webp"},
+];
+// Win headings: one is picked at random each time someone wins.
+const WIN_LINES = [
+  "Congrats, you've done a shit job.",
+  "Holy crap! You actually did it.",
+  "Finally the bottom of human knowledge.",
+  "What a load of achievement.",
+  "You've got your shit together.",
+  "A great faecal feat.",
 ];
 const TARGET = "Feces";
 const ALSO_WIN = ["Human feces"];        // reaching any of these also wins
@@ -526,7 +535,6 @@ html{overflow-x:hidden}
       <button class="gbtn" id="backBtn" title="Go back (costs 1 click)">Back</button>
       <button class="gbtn y" id="hintBtn">Hint</button>
       <button class="gbtn" id="quitBtn">Give up</button>
-      <button class="gbtn" id="soundBtn" aria-pressed="true">Sound on</button>
     </div>
     <div id="trail"></div>
   </header>
@@ -685,61 +693,10 @@ async function startGame(title) {
   } catch (e) { toast(e.message); }
 }
 
-// ---------- flush sounds (made in the browser, no audio files) ----------
-let ac = null, cur = null, soundOn = store.sound !== false;
-function audio() {
-  if (!soundOn) return null;
-  try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; }
-  if (ac.state === "suspended") ac.resume();
-  return ac;
-}
-function stopFlush() {
-  if (!cur || !ac) return;
-  const t = ac.currentTime;
-  cur.gain.cancelScheduledValues(t); cur.gain.setTargetAtTime(0.0001, t, 0.04);
-  cur = null;
-}
-// Rushing water: soft fade-in, hiss that swells then drains, swirl, rising bubbles.
-function makeFlush(a, t, sec, vol) {
-  const sr = a.sampleRate, buf = a.createBuffer(2, Math.ceil(sr * sec), sr);
-  for (let c = 0; c < 2; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-  const src = a.createBufferSource(); src.buffer = buf;
-  const hp = a.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 380;
-  const lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.7;
-  lp.frequency.setValueAtTime(900, t);
-  lp.frequency.exponentialRampToValueAtTime(3400, t + sec * 0.3);
-  lp.frequency.exponentialRampToValueAtTime(650, t + sec);
-  const swirl = a.createGain(); swirl.gain.value = 0.8;
-  const lfo = a.createOscillator(), depth = a.createGain();
-  lfo.frequency.setValueAtTime(3, t); lfo.frequency.linearRampToValueAtTime(8, t + sec); depth.gain.value = 0.22;
-  lfo.connect(depth).connect(swirl.gain);
-  const out = a.createGain(), rise = Math.min(0.35, sec * 0.18);
-  out.gain.setValueAtTime(0.0001, t);
-  out.gain.linearRampToValueAtTime(vol, t + rise);
-  out.gain.setValueAtTime(vol, t + sec * 0.45);
-  out.gain.linearRampToValueAtTime(0, t + sec);
-  src.connect(hp).connect(lp).connect(swirl).connect(out).connect(a.destination);
-  src.start(t); src.stop(t + sec); lfo.start(t); lfo.stop(t + sec);
-  for (let i = 0, n = Math.round(sec * 26); i < n; i++) {           // bubbles
-    const s = t + rise * 0.5 + (sec - rise) * 0.9 * Math.random(), len = 0.03 + Math.random() * 0.05;
-    const o = a.createOscillator(), g = a.createGain(), f = 450 + Math.random() * 900;
-    o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f * 1.9, s + len);
-    g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol * 0.09, s + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, s + len);
-    o.connect(g).connect(out); o.start(s); o.stop(s + len + 0.01);
-  }
-  return out;
-}
-function flush(sec, vol) {
-  const a = audio(); if (!a) return;
-  stopFlush();
-  cur = makeFlush(a, a.currentTime + 0.01, sec, vol);
-}
-const longFlush = () => flush(3.8, 0.55);
 const rankFor = n => RANKS.find(r => n <= r.max);
 
 async function go(title, isBack) {
   if (!game || game.done) return;
-  audio();          // keep sound unlocked so the win flush can play (no sound on clicks)
   try {
     const page = await load(title);
     game.clicks++;
@@ -790,7 +747,6 @@ async function shareResult(text) {
 function finish(won) {
   game.done = true; $("toast").classList.add("hidden");
   const rank = rankFor(game.clicks);
-  if (won) longFlush(); else stopFlush();
   if (won && !store.days[today]?.won) {
     store.days[today] = {won: true, clicks: game.clicks, start: game.start};
     save();
@@ -798,7 +754,7 @@ function finish(won) {
   const text = resultText(won, rank);
   $("box").innerHTML = `
     ${won ? `<div class="rank"><img src="${rank.img}" alt="${esc(rank.name)}"></div>` : `<img class="face" src="mascot.webp" alt="">`}
-    <h2>${won ? "Congrats, you've done a shit job." : "Flushed out"}</h2>
+    <h2>${won ? esc(WIN_LINES[Math.floor(Math.random() * WIN_LINES.length)]) : "Flushed out"}</h2>
     <p>Everyone Poops #${dayNum} · from <b>${esc(game.start)}</b></p>
     ${won ? `<div class="big"><div><b>${game.clicks}</b>click${game.clicks === 1 ? "" : "s"}</div></div>` : ""}
     <ol>${game.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
@@ -835,10 +791,7 @@ $("article").addEventListener("click", e => {
 $("backBtn").onclick = () => game && game.path.length > 1 ? go(game.path[game.path.length - 2], true) : toast("Nothing to go back to");
 $("hintBtn").onclick = hint;
 $("quitBtn").onclick = () => game && !game.done && finish(false);
-$("playDaily").onclick = () => { audio(); dailyStart && startGame(dailyStart); };
-const soundLabel = () => { $("soundBtn").textContent = soundOn ? "Sound on" : "Sound off"; $("soundBtn").setAttribute("aria-pressed", soundOn); };
-$("soundBtn").onclick = () => { soundOn = !soundOn; store.sound = soundOn; save(); if (!soundOn) stopFlush(); soundLabel(); };
-soundLabel();
+$("playDaily").onclick = () => dailyStart && startGame(dailyStart);
 addEventListener("keydown", e => { if (e.key === "Enter" && !game && dailyStart && document.activeElement === document.body) startGame(dailyStart); });
 
 stats();

@@ -41,7 +41,7 @@ html[data-theme="tangerine"] .instructions, html[data-theme="tangerine"] .daily-
 html[data-theme="tangerine"] .instructions strong { color: var(--ink); }
 /* Game explanation: thin, understated subtitle */
 html[data-theme="tangerine"] #start .instructions {
-  font-family: Manrope, Inter, system-ui, sans-serif; font-weight: 300; font-size: 17px;
+  font-family: Manrope, Inter, system-ui, sans-serif; font-weight: 400; font-size: 17px;
   line-height: 1.4; color: #542719; text-align: center; text-shadow: none;
 }
 @media (min-width: 701px) { html[data-theme="tangerine"] #start .instructions { font-size: 18px; } }
