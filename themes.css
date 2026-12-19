@@ -1,134 +1,107 @@
 /* =====================================================================
-   THEME PREVIEWS (not live). Same layout, logo, content and fonts;
-   only colours, gradients, lighting, borders, shadows and surfaces.
-   Each theme sets the variables below; the shared rules use them.
+   ELECTRIC TANGERINE — whole-game theme preview (not live).
+   Same layout, content and fonts; only colours, gradients, lighting,
+   borders, shadows and surfaces. One glossy material everywhere:
+     coral-peach  = secondary surfaces (start card, Back / Give up / Sound)
+     golden       = highlights (destination card, Hint, toast)
+     orange→gold  = main actions (Play, Share Result)
    ===================================================================== */
-
-/* ---------- 1. CHOCOLATE FACTORY ---------- */
-html[data-theme="chocolate"] {
-  --bg: radial-gradient(ellipse at 14% 10%, rgba(130,76,52,.55), transparent 42%),
-        radial-gradient(ellipse at 86% 92%, rgba(24,10,5,.65), transparent 48%),
-        linear-gradient(160deg, #522f24 0%, #42251D 50%, #2a160f 100%);
-  --pattern: none;
-  --ring: rgba(255,200,150,.16);
-  --panel: linear-gradient(160deg, rgba(146,86,58,.74) 0%, rgba(112,64,44,.66) 55%, rgba(94,52,35,.7) 100%);
-  --panel-edge: rgba(255,214,172,.30);
-  --panel-hi: rgba(255,226,190,.40);
-  --ink: #fff1df;            /* text on the container */
-  --ink-soft: #f1d9bd;
-  --start: linear-gradient(170deg, #f8dcbc 0%, #EBC49C 52%, #d9a674 100%);
-  --start-ink: #3a1d12; --start-edge: rgba(255,238,214,.85); --start-low: rgba(140,70,30,.30);
-  --dest: linear-gradient(170deg, #ffe49e 0%, #FFD16A 52%, #f0b23a 100%);
-  --dest-ink: #3a1d12; --dest-edge: rgba(255,244,200,.9); --dest-low: rgba(160,95,10,.32);
-  --cta: linear-gradient(100deg, #b9672f 0%, #dd8d43 42%, #f6b552 75%, #ffcb62 100%);
-  --cta-ink: #2c1208; --cta-edge: rgba(255,226,170,.85); --cta-glow: rgba(240,150,60,.45);
-  --shadow: rgba(18,6,2,.6);
-  --halo: rgba(255,196,140,.30);   /* light behind the logo so the brown mascot pops */
-  --logo-glow: rgba(255,214,160,.55);
-  --footer: rgba(244,222,198,.82);
+html[data-theme="tangerine"] {
+  --ink: #3a1606;                      /* dark chocolate text */
+  --ivory: #fff1e4;
+  --gloss: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.06) 46%, transparent 52%);
+  --peach: linear-gradient(170deg, #ffcbb0 0%, #ffa07e 55%, #f4805e 100%);
+  --gold:  linear-gradient(170deg, #ffe85a 0%, #ffcb00 55%, #f2a700 100%);
+  --cta:   linear-gradient(95deg, #ff6d00 0%, #ff9800 45%, #ffc93a 100%);
+  --coral-glass: linear-gradient(160deg, rgba(255,168,138,.62), rgba(250,138,104,.52) 55%, rgba(236,118,86,.56));
+  --drop: 0 14px 26px -12px rgba(60,12,0,.55);
+  --peach-shade: inset 0 2px 0 rgba(255,242,234,.9), inset 0 -10px 18px -10px rgba(150,40,10,.32);
+  --gold-shade:  inset 0 2px 0 rgba(255,252,215,.95), inset 0 -10px 18px -10px rgba(150,90,0,.32);
+  --cta-shade:   inset 0 2px 0 rgba(255,236,200,.9), inset 0 -10px 18px -10px rgba(150,50,0,.4);
 }
 
-/* ---------- 2. BATHROOM POP ---------- */
-html[data-theme="bathroom"] {
-  --bg: radial-gradient(ellipse at 14% 10%, rgba(70,160,148,.45), transparent 42%),
-        radial-gradient(ellipse at 86% 92%, rgba(4,30,28,.6), transparent 48%),
-        linear-gradient(160deg, #1f625d 0%, #174E4B 50%, #0d3533 100%);
-  /* retro bathroom tiles */
-  --pattern: linear-gradient(rgba(255,255,255,.045) 2px, transparent 2px) 0 0 / 56px 56px,
-             linear-gradient(90deg, rgba(255,255,255,.045) 2px, transparent 2px) 0 0 / 56px 56px;
-  --ring: rgba(190,255,236,.16);
-  --panel: linear-gradient(160deg, rgba(76,178,162,.60) 0%, rgba(57,149,138,.54) 55%, rgba(42,126,116,.58) 100%);
-  --panel-edge: rgba(200,255,240,.34);
-  --panel-hi: rgba(220,255,246,.42);
-  --ink: #fffaf0;
-  --ink-soft: #e2f6ef;
-  --start: linear-gradient(170deg, #d6f1e2 0%, #B7DCC7 52%, #93c5aa 100%);
-  --start-ink: #0f3d3a; --start-edge: rgba(232,255,244,.9); --start-low: rgba(20,90,70,.28);
-  --dest: linear-gradient(170deg, #fffaf0 0%, #FFF0D5 52%, #f3d9ad 100%);
-  --dest-ink: #3a1d12; --dest-edge: rgba(255,252,240,.95); --dest-low: rgba(150,100,40,.26);
-  --cta: linear-gradient(170deg, #ffd35e 0%, #F6A83D 52%, #e2791c 100%);
-  --cta-ink: #3a1d12; --cta-edge: rgba(255,230,170,.9); --cta-glow: rgba(246,168,61,.45);
-  --shadow: rgba(2,22,20,.6);
-  --halo: rgba(255,240,205,.16);
-  --logo-glow: rgba(255,236,200,.30);
-  --footer: rgba(226,246,239,.85);
+/* ---------- page background (all screens) ---------- */
+html[data-theme="tangerine"] body {
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 14% 12%, rgba(255,140,60,.6), transparent 42%),
+    radial-gradient(ellipse at 86% 90%, rgba(140,40,0,.6), transparent 46%),
+    linear-gradient(160deg, #b8460f 0%, #9c3509 50%, #6a1f03 100%);
+  background-attachment: fixed;
 }
+html[data-theme="tangerine"] body::before, html[data-theme="tangerine"] body::after { border-color: rgba(255,210,170,.26); box-shadow: 0 0 22px rgba(255,170,110,.22); }
 
-/* ---------- 3. POO & CUSTARD ---------- */
-html[data-theme="custard"] {
-  --bg: radial-gradient(ellipse at 14% 10%, rgba(150,88,50,.5), transparent 42%),
-        radial-gradient(ellipse at 86% 92%, rgba(34,14,4,.62), transparent 48%),
-        linear-gradient(160deg, #6a3a24 0%, #59301D 50%, #381c0f 100%);
-  --pattern: none;
-  --ring: rgba(255,214,150,.16);
-  --panel: linear-gradient(160deg, rgba(166,94,54,.74) 0%, rgba(138,75,41,.66) 55%, rgba(116,61,31,.70) 100%);
-  --panel-edge: rgba(255,222,170,.32);
-  --panel-hi: rgba(255,232,190,.42);
-  --ink: #fff4e0;
-  --ink-soft: #f6dfbb;
-  --start: linear-gradient(170deg, #fffaea 0%, #FFF0C9 52%, #f1d79e 100%);
-  --start-ink: #3b1c0e; --start-edge: rgba(255,252,236,.95); --start-low: rgba(150,100,30,.26);
-  --dest: linear-gradient(170deg, #fde6a8 0%, #F5CF75 52%, #e1ab48 100%);
-  --dest-ink: #3b1c0e; --dest-edge: rgba(255,240,196,.9); --dest-low: rgba(150,90,10,.32);
-  --cta: linear-gradient(170deg, #ffd85e 0%, #f6b63e 48%, #d5732a 100%);
-  --cta-ink: #3b1c0e; --cta-edge: rgba(255,230,170,.9); --cta-glow: rgba(240,160,50,.45);
-  --shadow: rgba(26,10,2,.6);
-  --halo: rgba(255,222,150,.30);
-  --logo-glow: rgba(255,226,160,.55);
-  --footer: rgba(246,226,196,.84);
+/* ---------- HOME ---------- */
+html[data-theme="tangerine"] .game-panel {
+  background: var(--coral-glass); border: 1px solid rgba(255,220,200,.5);
+  box-shadow: inset 0 1px 0 rgba(255,232,220,.55), 0 34px 70px -28px rgba(50,10,0,.7), 0 6px 18px -8px rgba(50,10,0,.4);
 }
+html[data-theme="tangerine"] .game-panel::before { background: linear-gradient(170deg, rgba(255,255,255,.16), transparent 32%); }
+html[data-theme="tangerine"] .instructions, html[data-theme="tangerine"] .daily-label { color: var(--ink); text-shadow: none; }
+html[data-theme="tangerine"] .instructions strong { color: var(--ink); }
+html[data-theme="tangerine"] .route-box, html[data-theme="tangerine"] .button-primary { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-theme="tangerine"] .route-kicker { opacity: .7; }
+html[data-theme="tangerine"] .route-box.start { color: var(--ink); border-color: rgba(255,228,214,.9); background: var(--gloss), var(--peach); box-shadow: var(--peach-shade), var(--drop); }
+html[data-theme="tangerine"] .route-box.destination { color: var(--ink); border-color: rgba(255,245,190,.95); background: var(--gloss), var(--gold); box-shadow: var(--gold-shade), var(--drop), 0 0 26px -8px rgba(255,210,40,.5); }
+html[data-theme="tangerine"] .button-primary { color: var(--ink); border-color: rgba(255,232,170,.95); background: var(--gloss), var(--cta); box-shadow: var(--cta-shade), 0 16px 30px -12px rgba(60,12,0,.6), 0 0 30px -8px rgba(255,140,20,.55); }
+html[data-theme="tangerine"] .route-arrow { color: var(--ink); }
+html[data-theme="tangerine"] .credit { color: rgba(255,236,222,.88); }
 
-/* ---------- shared rules (use the variables above) ---------- */
-html[data-theme] body { color: var(--ink); background: var(--pattern), var(--bg); background-attachment: fixed; }
-html[data-theme] body::before, html[data-theme] body::after { border-color: var(--ring); box-shadow: 0 0 22px var(--ring); }
-
-html[data-theme] .game-panel {
-  background: var(--panel);
-  border: 1px solid var(--panel-edge);
-  box-shadow: inset 0 1px 0 var(--panel-hi), inset 0 -18px 40px -30px rgba(0,0,0,.35),
-              0 4px 14px -6px var(--shadow), 0 36px 72px -30px var(--shadow);
+/* ---------- GAME SCREEN: top bar ---------- */
+html[data-theme="tangerine"] header {
+  background: linear-gradient(180deg, rgba(122,38,4,.96), rgba(104,30,2,.95));
+  border-bottom: 1px solid rgba(255,200,160,.25);
+  box-shadow: 0 10px 30px -6px rgba(50,10,0,.5);
 }
-html[data-theme] .game-panel::before { background: linear-gradient(170deg, rgba(255,255,255,.14), transparent 30%); }
-
-/* light behind the logo so the brown mascot never melts into a brown surface */
-html[data-theme] #start .hero { position: relative; }
-html[data-theme] #start .hero::before { content: ""; position: absolute; left: 10%; right: 10%; top: -6%; height: 70%;
-  background: radial-gradient(50% 55% at 50% 45%, var(--halo), transparent 72%); pointer-events: none; }
-html[data-theme] #start h1.logo { position: relative; }
-html[data-theme] #start h1.logo img { filter: drop-shadow(0 0 16px var(--logo-glow)) drop-shadow(0 10px 16px rgba(0,0,0,.35)); }
-
-html[data-theme] .instructions { color: var(--ink); text-shadow: 0 1px 10px rgba(0,0,0,.28); }
-html[data-theme] .instructions strong { color: var(--ink); }
-html[data-theme] .daily-label { color: var(--ink-soft); text-shadow: 0 1px 8px rgba(0,0,0,.25); }
-html[data-theme] .route-arrow { color: var(--ink); }
-html[data-theme] .credit { color: var(--footer); }
-
-/* one glossy material for cards and button */
-html[data-theme] .route-box, html[data-theme] .button-primary { backdrop-filter: none; -webkit-backdrop-filter: none; }
-html[data-theme] .route-box.start {
-  color: var(--start-ink); border: 1px solid var(--start-edge);
-  background: linear-gradient(180deg, rgba(255,255,255,.30) 0%, rgba(255,255,255,.06) 46%, transparent 52%), var(--start);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.8), inset 0 -10px 18px -10px var(--start-low), 0 14px 26px -12px var(--shadow);
+html[data-theme="tangerine"] header .hbar { background: rgba(255,168,138,.14); border: 1px solid rgba(255,210,180,.22); box-shadow: inset 0 1px 0 rgba(255,225,205,.3); }
+html[data-theme="tangerine"] .logo-s { color: var(--ivory); }
+html[data-theme="tangerine"] .logo-s img { display: block; height: 46px; width: auto; filter: drop-shadow(0 4px 8px rgba(40,8,0,.45)); }
+html[data-theme="tangerine"] .chip { color: var(--ivory); background: rgba(255,255,255,.12); border: 1px solid rgba(255,210,180,.35); box-shadow: inset 0 1px 0 rgba(255,230,210,.25); }
+html[data-theme="tangerine"] .chip b { color: #ffd23f; }
+html[data-theme="tangerine"] .gbtn, html[data-theme="tangerine"] header .gbtn:not(.y) {
+  color: var(--ink); background: var(--gloss), var(--peach); border: 1px solid rgba(255,228,214,.9); box-shadow: var(--peach-shade), 0 8px 16px -8px rgba(40,8,0,.6);
 }
-html[data-theme] .route-box.destination {
-  color: var(--dest-ink); border: 1px solid var(--dest-edge);
-  background: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.06) 46%, transparent 52%), var(--dest);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.85), inset 0 -10px 18px -10px var(--dest-low), 0 14px 26px -12px var(--shadow);
-}
-html[data-theme] .route-kicker { opacity: .68; }
-html[data-theme] .button-primary {
-  color: var(--cta-ink); border: 1px solid var(--cta-edge);
-  background: linear-gradient(180deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.05) 46%, transparent 52%), var(--cta);
-  box-shadow: inset 0 2px 0 rgba(255,240,210,.85), inset 0 -10px 18px -10px rgba(120,40,0,.4),
-              0 16px 30px -12px var(--shadow), 0 0 30px -8px var(--cta-glow);
-}
+html[data-theme="tangerine"] .gbtn.y { color: var(--ink); background: var(--gloss), var(--gold); border: 1px solid rgba(255,245,190,.95); box-shadow: var(--gold-shade), 0 8px 16px -8px rgba(40,8,0,.6), 0 0 18px -6px rgba(255,210,40,.55); }
+html[data-theme="tangerine"] #trail { color: rgba(255,232,214,.92); }
+html[data-theme="tangerine"] #trail .goal { color: #ffd23f; }
 
-/* ---------- theme switcher (preview only) ---------- */
-.theme-switch { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; gap: 4px;
-  padding: 5px; border-radius: 999px; background: rgba(15,8,5,.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  font: 700 13px Inter, sans-serif; max-width: calc(100vw - 16px); }
-.theme-switch button { border: 0; border-radius: 999px; padding: 8px 12px; min-height: 38px; cursor: pointer; background: transparent; color: #fff; white-space: nowrap; }
-.theme-switch button[aria-pressed="true"] { background: #fff; color: #2a120a; }
-@media (max-width: 420px) { .theme-switch { font-size: 12px; } .theme-switch button { padding: 8px 9px; } }
+/* ---------- GAME SCREEN: article page ---------- */
+html[data-theme="tangerine"] #game main {
+  background: linear-gradient(180deg, #fffaf4, #fff5ec);
+  border: 1px solid rgba(255,225,205,.9);
+  box-shadow: inset 0 2px 0 #fff, 0 30px 70px -20px rgba(50,10,0,.6);
+  --panel: #fff0e4; --line: #f4d9c6; --soft: #8a5a44; --link: #c2410c;
+}
+html[data-theme="tangerine"] #game main h1 { color: var(--ink); }
+html[data-theme="tangerine"] #article a { color: var(--link); font-weight: 600; }
+html[data-theme="tangerine"] #article a:hover { color: #9a3412; }
+html[data-theme="tangerine"] #article a.dead { font-weight: inherit; }
+html[data-theme="tangerine"] #article .infobox { background: var(--panel); border-color: var(--line); }
+html[data-theme="tangerine"] #article .picbtn { color: var(--ink); background: var(--gloss), var(--peach); border: 1px solid rgba(255,228,214,.9); box-shadow: var(--peach-shade), 0 6px 12px -6px rgba(60,12,0,.4); }
+html[data-theme="tangerine"] .gfoot { color: rgba(255,236,222,.85); }
+
+/* ---------- messages + loading ---------- */
+html[data-theme="tangerine"] #toast { color: var(--ink); background: var(--gloss), var(--gold); border: 1px solid rgba(255,245,190,.95); box-shadow: var(--gold-shade), 0 12px 26px -8px rgba(40,8,0,.55); }
+html[data-theme="tangerine"] #loading { background: rgba(90,24,0,.3); }
+html[data-theme="tangerine"] .spin { border-color: rgba(255,225,200,.45); border-top-color: #ffcb00; }
+
+/* ---------- WIN / GIVE-UP CARD ---------- */
+html[data-theme="tangerine"] #modal { background: rgba(70,18,0,.55); }
+html[data-theme="tangerine"] .box {
+  color: var(--ink); background: var(--coral-glass); border: 1px solid rgba(255,220,200,.55);
+  box-shadow: inset 0 1px 0 rgba(255,232,220,.6), 0 40px 80px -30px rgba(40,8,0,.8);
+}
+html[data-theme="tangerine"] .box h2 { color: var(--ink); }
+html[data-theme="tangerine"] .box p { color: var(--ink); }
+html[data-theme="tangerine"] .box .big { background: var(--gloss), var(--gold); border: 1px solid rgba(255,245,190,.95); box-shadow: var(--gold-shade), var(--drop); }
+html[data-theme="tangerine"] .box .big b { color: var(--ink); }
+html[data-theme="tangerine"] .box ol { color: var(--ink); background: rgba(255,240,230,.55); border: 1px solid rgba(255,230,215,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+html[data-theme="tangerine"] .box .gbtn.y { background: var(--gloss), var(--cta); border-color: rgba(255,232,170,.95); box-shadow: var(--cta-shade), 0 10px 20px -10px rgba(60,12,0,.6), 0 0 22px -6px rgba(255,140,20,.55); }
+
+/* ---------- preview-only switcher ---------- */
+.theme-switch { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; gap: 4px; flex-wrap: wrap; justify-content: center;
+  padding: 5px; border-radius: 22px; background: rgba(15,8,5,.7); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  font: 700 12px Inter, sans-serif; width: max-content; max-width: calc(100vw - 16px); }
+.theme-switch a { border-radius: 999px; padding: 9px 11px; color: #fff; text-decoration: none; white-space: nowrap; }
+.theme-switch a[aria-current="page"] { background: #fff; color: #2a120a; }
 html.shot .theme-switch { display: none; }
-html:not(.shot) #start .page-shell { padding-top: 62px; }

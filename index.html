@@ -433,7 +433,29 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="themes.css">
-<script>{const q=new URLSearchParams(location.search);const t=q.get("theme")||"chocolate";document.documentElement.dataset.theme=t;if(q.has("shot"))document.documentElement.classList.add("shot");}</script>
+<script>{
+const q=new URLSearchParams(location.search);
+document.documentElement.dataset.theme="tangerine";
+if(q.has("shot"))document.documentElement.classList.add("shot");
+/* PREVIEW ONLY: ?demo=... serves sample articles so every screen can be opened instantly */
+if(q.has("demo")){
+  const pic='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="190"><defs><linearGradient id="g" x2="0" y2="1"><stop offset="0" stop-color="#7cc0e8"/><stop offset=".62" stop-color="#bfe3f5"/><stop offset=".62" stop-color="#4caf50"/><stop offset="1" stop-color="#2e7d32"/></linearGradient></defs><rect width="260" height="190" fill="url(#g)"/><circle cx="130" cy="118" r="22" fill="#fff" stroke="#222" stroke-width="3"/><text x="130" y="30" font-family="sans-serif" font-size="14" text-anchor="middle" fill="#123">Sample photo</text></svg>');
+  const generic=t=>`<p class="hatnote">This is a sample article used in the theme preview.</p>
+<p><b>${t}</b> is connected to many topics. It links to <a href="/wiki/Digestion">digestion</a>, the <a href="/wiki/Pancreas">pancreas</a>, the <a href="/wiki/Small_intestine">small intestine</a> and, eventually, to <a href="/wiki/Feces">feces</a>.</p>
+<h2>History</h2><p>Scholars of <a href="/wiki/Biology">biology</a> and <a href="/wiki/Medicine">medicine</a> have written about ${t} for centuries. See also <a href="/wiki/File:Example.jpg">a file link</a>, which does not count.</p>
+<ul><li><a href="/wiki/Large_intestine">Large intestine</a></li><li><a href="/wiki/Stomach">Stomach</a></li></ul>`;
+  const messi=`<table class="infobox"><tr><th colspan="2" class="infobox-above">Lionel Messi</th></tr>
+<tr><td colspan="2"><a href="/wiki/File:Messi.jpg"><img src="${pic}" width="260" height="190"></a><div>Messi in 2022</div></td></tr>
+<tr><th>Born</th><td>24 June 1987, <a href="/wiki/Rosario,_Santa_Fe">Rosario</a></td></tr>
+<tr><th>Position</th><td><a href="/wiki/Forward_(association_football)">Forward</a></td></tr></table>
+<p><b>Lionel Andrés Messi</b> is an Argentine professional <a href="/wiki/Association_football">footballer</a> who plays as a forward and captains the <a href="/wiki/Argentina_national_football_team">Argentina national team</a>. He has won a record eight <a href="/wiki/Ballon_d%27Or">Ballon d'Or</a> awards.</p>
+<p>Born in <a href="/wiki/Rosario,_Santa_Fe">Rosario</a>, Messi was diagnosed with a <a href="/wiki/Growth_hormone_deficiency">growth hormone deficiency</a> as a child and received <a href="/wiki/Growth_hormone_therapy">growth hormone therapy</a>. He moved to Spain to join <a href="/wiki/FC_Barcelona">FC Barcelona</a> at 13.</p>
+<h2>Early life</h2><p>Messi grew up in a football-loving family in <a href="/wiki/Argentina">Argentina</a>.</p>`;
+  const page=t=>t.toLowerCase()==="feces"?{title:"Feces",text:'<p><b>Feces</b> are the solid remains of food that was not digested.</p>'}:{title:t,text:t==="Lionel Messi"?messi:generic(t)};
+  const real=window.fetch.bind(window);
+  window.fetch=(u,o)=>{const str=String(u);if(str.includes("wikipedia.org")){const t=(new URL(str).searchParams.get("page")||"").replace(/_/g," ");return Promise.resolve(new Response(JSON.stringify({parse:page(t)}),{headers:{"content-type":"application/json"}}));}return real(u,o);};
+}
+}</script>
 </head>
 <body>
 
@@ -477,7 +499,7 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 <section id="game" class="hidden">
   <header>
     <div class="hbar glass">
-      <div class="logo-s">Everyone Poops</div>
+      <div class="logo-s"><img src="logo.webp" alt="Everyone Poops"></div>
       <div class="chip">clicks <b id="clicks">0</b></div>
       <button class="gbtn" id="backBtn" title="Go back (costs 1 click)">Back</button>
       <button class="gbtn y" id="hintBtn">Hint</button>
@@ -792,9 +814,25 @@ dailyStart = getDailyStart(); $("startTitle").textContent = dailyStart;
 fetchPage(dailyStart).catch(() => {});   // start downloading while the home screen shows
 }
 </script>
-<div class="theme-switch" role="group" aria-label="Theme preview">
-  <button data-t="chocolate">Chocolate Factory</button><button data-t="bathroom">Bathroom Pop</button><button data-t="custard">Poo &amp; Custard</button>
-</div>
-<script>{const cur=document.documentElement.dataset.theme;for(const b of document.querySelectorAll(".theme-switch button")){b.setAttribute("aria-pressed",b.dataset.t===cur);b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.t;for(const c of document.querySelectorAll(".theme-switch button"))c.setAttribute("aria-pressed",c===b);};}}</script>
+<nav class="theme-switch" aria-label="Preview screens">
+  <a href="?">Home</a><a href="?demo=game">Game</a><a href="?demo=win&amp;clicks=3">Win (3 clicks)</a><a href="?demo=win&amp;clicks=9">Win (9)</a><a href="?demo=giveup">Gave up</a>
+</nav>
+<script>{/* PREVIEW ONLY: highlight current shortcut and drive the demo */
+const q=new URLSearchParams(location.search), key=q.get("demo")?("?demo="+q.get("demo")+(q.get("clicks")?"&clicks="+q.get("clicks"):"")):"?";
+for(const l of document.querySelectorAll(".theme-switch a")) if(l.getAttribute("href")===key) l.setAttribute("aria-current","page");
+const demo=q.get("demo"); if(demo){
+  const wait=f=>new Promise(r=>{const i=setInterval(()=>{if(f()){clearInterval(i);r();}},60);});
+  const $=id=>document.getElementById(id);
+  (async()=>{
+    await wait(()=>$("startTitle").textContent!=="Loading…"); $("playDaily").click();
+    await wait(()=>!$("game").classList.contains("hidden"));
+    if(demo==="win"){const n=Math.max(1,+q.get("clicks")||3);
+      for(let i=1;i<n;i++){const before=$("clicks").textContent;[...document.querySelectorAll("#article a")].find(a=>/\/wiki\/(Digestion|Pancreas|Small_intestine|Biology|Medicine|Stomach|Growth_hormone_therapy)/.test(a.getAttribute("href"))).click();await wait(()=>$("clicks").textContent!==before);}
+      await wait(()=>document.querySelector('#article a[href="/wiki/Feces"]')); document.querySelector('#article a[href="/wiki/Feces"]').click();
+    }
+    if(demo==="giveup"){const before=$("clicks").textContent;document.querySelector('#article a[href="/wiki/Growth_hormone_therapy"]').click();await wait(()=>$("clicks").textContent!==before);$("quitBtn").click();}
+  })();
+}}</script>
+
 </body>
 </html>
