@@ -675,13 +675,12 @@ function flush(sec, vol) {
   stopFlush();
   cur = makeFlush(a, a.currentTime + 0.01, sec, vol);
 }
-const shortFlush = () => flush(1, 0.45);
 const longFlush = () => flush(3.8, 0.55);
 const rankFor = n => RANKS.find(r => n <= r.max);
 
 async function go(title, isBack) {
   if (!game || game.done) return;
-  shortFlush();
+  audio();          // keep sound unlocked so the win flush can play (no sound on clicks)
   try {
     const page = await load(title);
     game.clicks++;
