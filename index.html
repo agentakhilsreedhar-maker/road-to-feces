@@ -2,7 +2,7 @@
 <html lang="en" data-theme="tangerine">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
 <title>Everyone Poops</title>
 <meta name="description" content="Everyone Poops: a daily race through Wikipedia. Everyone starts on the same famous person and has to click their way to Feces.">
 <link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
@@ -410,6 +410,35 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 #article sup{line-height:0}
 #article .wikitable,#article .navbox{display:block;overflow-x:auto}
 @media(max-width:700px){#article .infobox,#article figure,#article .thumb{float:none;width:100%;max-width:100%;margin:0 0 16px}}
+/* Nothing inside an article may widen the page: wide content scrolls inside the article instead. */
+html{overflow-x:hidden}
+#game main{position:relative;overflow:clip;max-width:min(1000px,calc(100vw - 12px))}
+#article{position:relative;overflow-x:auto;overflow-y:hidden}
+#article table:not(.infobox){display:block;overflow-x:auto;max-width:100%}
+#article [style*="width"]{max-width:100%!important}
+#article img,#article video,#article iframe{max-width:100%!important;height:auto}
+/* Phone layout, in the spirit of Wikipedia's mobile site */
+@media(max-width:700px){
+  #game main{margin:8px 6px 20px;padding:18px 14px 32px;border-radius:22px}
+  #game main h1{font-size:28px;margin:4px 0 12px}
+  #article{font-size:16px;line-height:1.6}
+  #article .infobox{display:table;width:100%!important;min-width:0!important;max-width:100%!important;font-size:14px}
+  #article .infobox td,#article .infobox th{padding:6px 8px}
+  #article .infobox th{width:40%;overflow-wrap:normal;word-break:normal;hyphens:auto}
+  #article .nowrap,#article .plainlist.nowrap{white-space:normal}
+  #article .thumbinner,#article figure,#article .thumb{width:auto!important;max-width:100%!important}
+  #article h2{font-size:22px;line-height:1.25;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  #article h3{font-size:18px;margin:20px 0 8px}
+  #article .mw-references-columns,#article .reflist{columns:auto!important;column-width:auto!important}
+  #article .navbox{font-size:13px}
+  #article .hatnote{padding-left:0}
+  header{padding:8px}
+  header .hbar{padding:8px 10px;gap:6px;border-radius:22px}
+  .logo-s img{height:38px!important}
+  .chip{padding:5px 11px}
+  .gbtn{min-height:40px;padding:0 14px}
+  #trail{font-size:13px}
+}
 
 /* result */
 #modal{position:fixed;inset:0;background:rgba(90,30,40,.45);display:grid;place-items:center;z-index:10;padding:16px}
