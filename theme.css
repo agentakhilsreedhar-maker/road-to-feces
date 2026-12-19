@@ -1,0 +1,99 @@
+/* =====================================================================
+   ELECTRIC TANGERINE — the game's colour theme.
+   Same layout, content and fonts; only colours, gradients, lighting,
+   borders, shadows and surfaces. One glossy material everywhere:
+     coral-peach  = secondary surfaces (start card, Back / Give up / Sound)
+     golden       = highlights (destination card, Hint, toast)
+     orange→gold  = main actions (Play, Share Result)
+   ===================================================================== */
+html[data-theme="tangerine"] {
+  --ink: #3a1606;                      /* dark chocolate text */
+  --ivory: #fff1e4;
+  --gloss: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.06) 46%, transparent 52%);
+  --peach: linear-gradient(170deg, #ffcbb0 0%, #ffa07e 55%, #f4805e 100%);
+  --gold:  linear-gradient(170deg, #ffe85a 0%, #ffcb00 55%, #f2a700 100%);
+  --cta:   linear-gradient(95deg, #ff6d00 0%, #ff9800 45%, #ffc93a 100%);
+  --coral-glass: linear-gradient(160deg, rgba(255,168,138,.62), rgba(250,138,104,.52) 55%, rgba(236,118,86,.56));
+  --drop: 0 14px 26px -12px rgba(60,12,0,.55);
+  --peach-shade: inset 0 2px 0 rgba(255,242,234,.9), inset 0 -10px 18px -10px rgba(150,40,10,.32);
+  --gold-shade:  inset 0 2px 0 rgba(255,252,215,.95), inset 0 -10px 18px -10px rgba(150,90,0,.32);
+  --cta-shade:   inset 0 2px 0 rgba(255,236,200,.9), inset 0 -10px 18px -10px rgba(150,50,0,.4);
+}
+
+/* ---------- page background (all screens) ---------- */
+html[data-theme="tangerine"] body {
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 14% 12%, rgba(255,140,60,.6), transparent 42%),
+    radial-gradient(ellipse at 86% 90%, rgba(140,40,0,.6), transparent 46%),
+    linear-gradient(160deg, #b8460f 0%, #9c3509 50%, #6a1f03 100%);
+  background-attachment: fixed;
+}
+html[data-theme="tangerine"] body::before, html[data-theme="tangerine"] body::after { border-color: rgba(255,210,170,.26); box-shadow: 0 0 22px rgba(255,170,110,.22); }
+
+/* ---------- HOME ---------- */
+html[data-theme="tangerine"] .game-panel {
+  background: var(--coral-glass); border: 1px solid rgba(255,220,200,.5);
+  box-shadow: inset 0 1px 0 rgba(255,232,220,.55), 0 34px 70px -28px rgba(50,10,0,.7), 0 6px 18px -8px rgba(50,10,0,.4);
+}
+html[data-theme="tangerine"] .game-panel::before { background: linear-gradient(170deg, rgba(255,255,255,.16), transparent 32%); }
+html[data-theme="tangerine"] .instructions, html[data-theme="tangerine"] .daily-label { color: var(--ink); text-shadow: none; }
+html[data-theme="tangerine"] .instructions strong { color: var(--ink); }
+html[data-theme="tangerine"] .route-box, html[data-theme="tangerine"] .button-primary { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-theme="tangerine"] .route-kicker { opacity: .7; }
+html[data-theme="tangerine"] .route-box.start { color: var(--ink); border-color: rgba(255,228,214,.9); background: var(--gloss), var(--peach); box-shadow: var(--peach-shade), var(--drop); }
+html[data-theme="tangerine"] .route-box.destination { color: var(--ink); border-color: rgba(255,245,190,.95); background: var(--gloss), var(--gold); box-shadow: var(--gold-shade), var(--drop), 0 0 26px -8px rgba(255,210,40,.5); }
+html[data-theme="tangerine"] .button-primary { color: var(--ink); border-color: rgba(255,232,170,.95); background: var(--gloss), var(--cta); box-shadow: var(--cta-shade), 0 16px 30px -12px rgba(60,12,0,.6), 0 0 30px -8px rgba(255,140,20,.55); }
+html[data-theme="tangerine"] .route-arrow { color: var(--ink); }
+html[data-theme="tangerine"] .credit { color: rgba(255,236,222,.88); }
+
+/* ---------- GAME SCREEN: top bar ---------- */
+html[data-theme="tangerine"] header {
+  background: linear-gradient(180deg, rgba(122,38,4,.96), rgba(104,30,2,.95));
+  border-bottom: 1px solid rgba(255,200,160,.25);
+  box-shadow: 0 10px 30px -6px rgba(50,10,0,.5);
+}
+html[data-theme="tangerine"] header .hbar { background: rgba(255,168,138,.14); border: 1px solid rgba(255,210,180,.22); box-shadow: inset 0 1px 0 rgba(255,225,205,.3); }
+html[data-theme="tangerine"] .logo-s { color: var(--ivory); }
+html[data-theme="tangerine"] .logo-s img { display: block; height: 46px; width: auto; filter: drop-shadow(0 4px 8px rgba(40,8,0,.45)); }
+html[data-theme="tangerine"] .chip { color: var(--ivory); background: rgba(255,255,255,.12); border: 1px solid rgba(255,210,180,.35); box-shadow: inset 0 1px 0 rgba(255,230,210,.25); }
+html[data-theme="tangerine"] .chip b { color: #ffd23f; }
+html[data-theme="tangerine"] .gbtn, html[data-theme="tangerine"] header .gbtn:not(.y) {
+  color: var(--ink); background: var(--gloss), var(--peach); border: 1px solid rgba(255,228,214,.9); box-shadow: var(--peach-shade), 0 8px 16px -8px rgba(40,8,0,.6);
+}
+html[data-theme="tangerine"] .gbtn.y { color: var(--ink); background: var(--gloss), var(--gold); border: 1px solid rgba(255,245,190,.95); box-shadow: var(--gold-shade), 0 8px 16px -8px rgba(40,8,0,.6), 0 0 18px -6px rgba(255,210,40,.55); }
+html[data-theme="tangerine"] #trail { color: rgba(255,232,214,.92); }
+html[data-theme="tangerine"] #trail .goal { color: #ffd23f; }
+
+/* ---------- GAME SCREEN: article page ---------- */
+html[data-theme="tangerine"] #game main {
+  background: linear-gradient(180deg, #fffaf4, #fff5ec);
+  border: 1px solid rgba(255,225,205,.9);
+  box-shadow: inset 0 2px 0 #fff, 0 30px 70px -20px rgba(50,10,0,.6);
+  --panel: #fff0e4; --line: #f4d9c6; --soft: #8a5a44; --link: #c2410c;
+}
+html[data-theme="tangerine"] #game main h1 { color: var(--ink); }
+html[data-theme="tangerine"] #article a { color: var(--link); font-weight: 600; }
+html[data-theme="tangerine"] #article a:hover { color: #9a3412; }
+html[data-theme="tangerine"] #article a.dead { font-weight: inherit; }
+html[data-theme="tangerine"] #article .infobox { background: var(--panel); border-color: var(--line); }
+html[data-theme="tangerine"] #article .picbtn { color: var(--ink); background: var(--gloss), var(--peach); border: 1px solid rgba(255,228,214,.9); box-shadow: var(--peach-shade), 0 6px 12px -6px rgba(60,12,0,.4); }
+html[data-theme="tangerine"] .gfoot { color: rgba(255,236,222,.85); }
+
+/* ---------- messages + loading ---------- */
+html[data-theme="tangerine"] #toast { color: var(--ink); background: var(--gloss), var(--gold); border: 1px solid rgba(255,245,190,.95); box-shadow: var(--gold-shade), 0 12px 26px -8px rgba(40,8,0,.55); }
+html[data-theme="tangerine"] #loading { background: rgba(90,24,0,.3); }
+html[data-theme="tangerine"] .spin { border-color: rgba(255,225,200,.45); border-top-color: #ffcb00; }
+
+/* ---------- WIN / GIVE-UP CARD ---------- */
+html[data-theme="tangerine"] #modal { background: rgba(70,18,0,.55); }
+html[data-theme="tangerine"] .box {
+  color: var(--ink); background: var(--coral-glass); border: 1px solid rgba(255,220,200,.55);
+  box-shadow: inset 0 1px 0 rgba(255,232,220,.6), 0 40px 80px -30px rgba(40,8,0,.8);
+}
+html[data-theme="tangerine"] .box h2 { color: var(--ink); }
+html[data-theme="tangerine"] .box p { color: var(--ink); }
+html[data-theme="tangerine"] .box .big { background: var(--gloss), var(--gold); border: 1px solid rgba(255,245,190,.95); box-shadow: var(--gold-shade), var(--drop); }
+html[data-theme="tangerine"] .box .big b { color: var(--ink); }
+html[data-theme="tangerine"] .box ol { color: var(--ink); background: rgba(255,240,230,.55); border: 1px solid rgba(255,230,215,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
+html[data-theme="tangerine"] .box .gbtn.y { background: var(--gloss), var(--cta); border-color: rgba(255,232,170,.95); box-shadow: var(--cta-shade), 0 10px 20px -10px rgba(60,12,0,.6), 0 0 22px -6px rgba(255,140,20,.55); }
