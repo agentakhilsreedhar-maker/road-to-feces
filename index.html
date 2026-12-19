@@ -178,7 +178,7 @@ h1 {
 .route-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
-  align-items: center;
+  align-items: stretch;          /* both boxes always share the same height */
   gap: 12px;
   max-width: 920px;
   margin: 0 auto;
@@ -222,6 +222,7 @@ h1 {
   overflow-wrap: anywhere;
 }
 .route-arrow {
+  align-self: center;
   text-align: center;
   color: #fff4e9;
   font-size: 48px;
