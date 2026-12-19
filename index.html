@@ -381,7 +381,7 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 .gfoot a{color:inherit}
 
 /* wikipedia article styling */
-#article{overflow-wrap:anywhere}
+#article{overflow-wrap:break-word}
 #article a{color:var(--link);text-decoration:none}
 #article a:hover{text-decoration:underline}
 #article a.dead{color:inherit;pointer-events:none}
@@ -430,7 +430,22 @@ html{overflow-x:hidden}
   #article h2{font-size:22px;line-height:1.25;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
   #article h3{font-size:18px;margin:20px 0 8px}
   #article .mw-references-columns,#article .reflist{columns:auto!important;column-width:auto!important}
-  #article .navbox{font-size:13px}
+  #article .navdrop{margin:14px 0;border:1px solid var(--line);border-radius:16px;background:var(--panel);overflow:hidden}
+  #article .navdrop>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+  #article .navdrop>summary::-webkit-details-marker{display:none}
+  #article .navdrop>summary::after{content:"+";font-size:20px;line-height:1;opacity:.6}
+  #article .navdrop[open]>summary::after{content:"–"}
+  #article .navbox,#article .navbox table,#article .navbox tbody,#article .navbox tr,#article .navbox th,#article .navbox td{display:block;width:auto!important;min-width:0!important;max-width:100%!important;border:0!important;text-align:left!important;background:none}
+  #article .navbox{margin:0;font-size:14px;overflow:visible}
+  #article .navbox .navbar,#article .navbox-image,#article .navbox .mw-collapsible-toggle{display:none!important}
+  #article .navbox-group{font-weight:800;font-size:13px;padding:10px 14px 2px!important;opacity:.75}
+  #article .navbox-list{padding:2px 14px 8px!important;line-height:1.75}
+  #article .navbox-subgroup{padding-left:8px!important}
+  #article .navbox-abovebelow{padding:6px 14px!important;font-size:13px}
+  #article .navbox .nowraplinks a,#article .navbox .nowrap{white-space:normal}
+  #article .navbox-list ul{margin:0;padding:0;list-style:none}
+  #article .navbox-list li{display:inline;margin:0}
+  #article .navbox-list li:not(:last-child)::after{content:" · ";font-weight:800;opacity:.5}
   #article .hatnote{padding-left:0}
   header{padding:8px}
   header .hbar{padding:8px 10px;gap:6px;border-radius:22px}
@@ -638,6 +653,17 @@ function render(page) {
     btn.type = "button"; btn.className = "picbtn"; btn.textContent = "Show picture";
     btn.onclick = e => { e.stopPropagation(); showImg(img); img.classList.add("shown"); btn.replaceWith(img); };
     host.replaceWith(btn);
+  }
+  if (matchMedia("(max-width: 700px)").matches) {
+    for (const nb of a.querySelectorAll(".navbox")) {
+      if (nb.parentElement.closest(".navbox")) continue;          // only the outer box
+      const t = nb.querySelector(".navbox-title");
+      const name = t ? [...t.childNodes].filter(n => !(n.classList && n.classList.contains("navbar"))).map(n => n.textContent).join(" ").trim() : "";
+      const d = document.createElement("details"); d.className = "navdrop";
+      const sum = document.createElement("summary"); sum.textContent = "Related links" + (name ? ": " + name : "");
+      nb.replaceWith(d); d.append(sum, nb);
+      if (t) t.closest("tr")?.remove();
+    }
   }
   const url = "https://en.wikipedia.org/wiki/" + encodeURIComponent(page.title.replace(/ /g,"_"));
   $("credit").innerHTML = `Text of “<a href="${url}" target="_blank" rel="noopener">${esc(page.title)}</a>” from Wikipedia, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Not affiliated with the Wikimedia Foundation.`;
