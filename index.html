@@ -700,12 +700,10 @@ function finish(won) {
     store.days[today] = {won: true, clicks: game.clicks, start: game.start};
     save();
   }
-  const end = game.path[game.path.length - 1];
   const text = `Everyone Poops #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} click${game.clicks === 1 ? "" : "s"} · ${rank.name}` : "Gave up"}\n${location.origin}${location.pathname}`;
   $("box").innerHTML = `
     ${won ? `<div class="rank"><img src="${rank.img}" alt="${esc(rank.name)}"></div>` : `<img class="face" src="mascot.webp" alt="">`}
-    <h2>${won ? `You made it to ${esc(end)}!` : "Flushed out"}</h2>
-    ${won ? `<p class="rk">Your rank: <b>${esc(rank.name)}</b></p>` : ""}
+    <h2>${won ? "Congrats, you've done a shit job." : "Flushed out"}</h2>
     <p>Everyone Poops #${dayNum} · from <b>${esc(game.start)}</b></p>
     ${won ? `<div class="big"><div><b>${game.clicks}</b>click${game.clicks === 1 ? "" : "s"}</div></div>` : ""}
     <ol>${game.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
