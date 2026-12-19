@@ -12,7 +12,7 @@
 <script>
 /* ============================================================
    EDIT THIS PART: pick the start article for each day (UTC date).
-   Days you leave out use the FAMOUS list below.
+   Days you leave out use the FAMOUS list below. Dates are India time (GMT+5:30).
    ============================================================ */
 const SCHEDULE = {
   "2026-12-13": "Benjamin Netanyahu",
@@ -560,7 +560,9 @@ const norm = t => t.replace(/_/g," ").trim().toLowerCase();
 const isGoal = t => [TARGET, ...ALSO_WIN].some(g => norm(g) === norm(t));
 
 const utcDay = (d = new Date()) => d.toISOString().slice(0,10);
-const today = utcDay();
+// The daily puzzle changes at midnight India time (GMT+5:30) for everyone.
+const PUZZLE_TZ_OFFSET_MIN = 330;
+const today = utcDay(new Date(Date.now() + PUZZLE_TZ_OFFSET_MIN * 60000));
 const dayNum = Math.round((Date.parse(today) - Date.parse(LAUNCH)) / 864e5) + 1;
 
 let store = {};
