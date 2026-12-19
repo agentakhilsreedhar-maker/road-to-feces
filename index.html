@@ -372,7 +372,7 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 #loading{position:fixed;inset:0;display:grid;place-items:center;background:rgba(120,50,60,.25);z-index:4}
 .spin{width:52px;height:52px;border-radius:50%;border:5px solid rgba(255,255,255,.4);border-top-color:#ffc24d;animation:s .8s linear infinite}
 @keyframes s{to{transform:rotate(1turn)}}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff7ee;color:var(--brown);padding:12px 20px;border-radius:999px;z-index:9;font-weight:800;box-shadow:0 10px 30px rgba(80,20,30,.35)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff7ee;color:var(--brown);padding:12px 20px;border-radius:999px;z-index:12;font-weight:800;box-shadow:0 10px 30px rgba(80,20,30,.35)}
 .gfoot{font-size:13px;color:#fbe4dc;text-align:center;padding:0 16px 32px}
 .gfoot a{color:inherit}
 
@@ -423,6 +423,8 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
 .box .big div+div{border-left:1.5px solid rgba(255,255,255,.35)}
 .box .big b{display:block;font:700 34px/1.1 Inter,sans-serif;color:#ffe08a}
 .box ol{text-align:left;font-size:15px;max-height:28vh;overflow:auto;background:rgba(255,255,255,.14);border-radius:20px;padding:10px 10px 10px 36px;margin:0 0 18px}
+.box .share{display:inline-flex;align-items:center;gap:8px}
+.box .share svg{width:18px;height:18px}
 .box .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -691,6 +693,43 @@ async function go(title, isBack) {
   } catch (e) { toast(e.message); }
 }
 
+// ---------- shareable result ----------
+// Everyone Poops #7
+// Lionel Messi → Feces
+// 🖱️🖱️🖱️ 3 clicks
+// 💩 The Poopfather.
+//
+// https://…
+function resultText(won, rank) {
+  const n = game.clicks, end = won ? game.path[game.path.length - 1] : TARGET;
+  const mice = "🖱️".repeat(n);
+  const clicks = `${n} click${n === 1 ? "" : "s"}`;
+  return [
+    `Everyone Poops #${dayNum}`,
+    `${game.start} → ${end}`,
+    won ? `${mice}${n ? " " : ""}${clicks}` : `🏳️ Gave up after ${clicks}`,
+    ...(won ? [`💩 ${rank.name}.`] : []),
+    "",
+    location.origin + location.pathname,
+  ].join("\n");
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try {                                   // older browsers / no clipboard permission
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0";
+    document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok;
+  } catch { return false; }
+}
+async function shareResult(text) {
+  const mobile = matchMedia("(pointer: coarse)").matches;
+  if (mobile && navigator.share && (!navigator.canShare || navigator.canShare({text}))) {
+    try { await navigator.share({text}); return; }
+    catch (e) { if (e && e.name === "AbortError") return; }   // closed the share sheet
+  }
+  toast(await copyText(text) ? "Copied to clipboard!" : "Couldn't copy — try again");
+}
+
 function finish(won) {
   game.done = true; $("toast").classList.add("hidden");
   const rank = rankFor(game.clicks);
@@ -699,7 +738,7 @@ function finish(won) {
     store.days[today] = {won: true, clicks: game.clicks, start: game.start};
     save();
   }
-  const text = `Everyone Poops #${dayNum}\n${game.start} → Feces\n${won ? `${game.clicks} click${game.clicks === 1 ? "" : "s"} · ${rank.name}` : "Gave up"}\n${location.origin}${location.pathname}`;
+  const text = resultText(won, rank);
   $("box").innerHTML = `
     ${won ? `<div class="rank"><img src="${rank.img}" alt="${esc(rank.name)}"></div>` : `<img class="face" src="mascot.webp" alt="">`}
     <h2>${won ? "Congrats, you've done a shit job." : "Flushed out"}</h2>
@@ -707,11 +746,11 @@ function finish(won) {
     ${won ? `<div class="big"><div><b>${game.clicks}</b>click${game.clicks === 1 ? "" : "s"}</div></div>` : ""}
     <ol>${game.path.map(p => `<li>${esc(p)}</li>`).join("")}</ol>
     <div class="row">
-      <button class="gbtn y" id="shareBtn">Copy result</button>
+      <button class="gbtn y share" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Share Result</button>
       <button class="gbtn" id="homeBtn">Back to home</button>
     </div>`;
   $("modal").classList.remove("hidden");
-  $("shareBtn").onclick = () => navigator.clipboard.writeText(text).then(() => toast("Result copied"), () => toast("Couldn't copy"));
+  $("shareBtn").onclick = () => shareResult(text);
   $("homeBtn").onclick = home;
 }
 
