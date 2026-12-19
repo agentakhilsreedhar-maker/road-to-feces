@@ -321,6 +321,10 @@ h1 {
 #start .page-shell { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 12px 0; }
 .game-panel { padding: 22px 26px 20px; }
 #start h1 { font-size: clamp(34px, 6vw, 58px); }
+#start h1.logo { margin: -4px 0 0; line-height: 0; }
+#start h1.logo img { display: block; margin: 0 auto; width: auto; height: min(270px, 31vh); max-width: 100%;
+  filter: drop-shadow(0 8px 14px rgba(70,25,15,.35)); }
+#start .instructions { font-size: clamp(16px, 1.9vw, 19px); font-weight: 600; margin-top: 10px; }
 .instructions { margin-top: 8px; font-size: clamp(14px, 1.6vw, 17px); line-height: 1.45; }
 .daily-label { margin: 12px 0 10px; font-size: 14px; }
 .route-box { min-height: 96px; padding: 14px; }
@@ -329,7 +333,7 @@ h1 {
 .mascot-stage { min-height: 0; margin: 6px auto 0; }
 .mascot-stage::before { bottom: 0; height: 36px; }
 .mascot { width: auto; height: min(210px, 24vh); max-height: none; }
-.actions { margin: 6px auto 2px; }
+.actions { margin: 16px auto 2px; }
 .button { min-height: 56px; }
 .credit { margin-top: 10px; }
 @media (max-width: 680px) {
@@ -437,10 +441,9 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
     <div class="panel-content">
 
       <section class="hero">
-        <h1>Everyone Poops</h1>
+        <h1 class="logo"><img src="logo.webp" alt="Everyone Poops" width="1200" height="779"></h1>
         <p class="instructions">
-          Start on a famous person's Wikipedia page. Click only links inside the article.<br>
-          Reach <strong>Feces</strong> in as few clicks as you can.
+          Can you get from a famous person to <strong>poop</strong> using nothing but hyperlinks?
         </p>
       </section>
 
@@ -458,9 +461,6 @@ header .hbar{background:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,
         </div>
       </section>
 
-      <section class="mascot-stage" aria-label="Game mascot">
-        <img class="mascot" src="mascot.webp" alt="Poop mascot with a magnifying glass, pointing up">
-      </section>
 
       <section class="actions">
         <button class="button button-primary" id="playDaily" type="button">Play today's puzzle</button>
