@@ -731,7 +731,7 @@ async function go(title, isBack) {
 //
 // https://…
 function resultText(won, rank) {
-  const n = game.clicks, end = won ? game.path[game.path.length - 1] : TARGET;
+  const n = game.clicks, end = TARGET;   // always "Feces", even when reached via Human feces
   const mice = "🖱️".repeat(n);
   const clicks = `${n} click${n === 1 ? "" : "s"}`;
   return [
